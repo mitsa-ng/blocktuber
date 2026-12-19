@@ -20,10 +20,11 @@ final class FaceSkin {
 	private @Nullable DynamicTexture texture;
 	private @Nullable PlayerSkin skin;
 	private @Nullable FaceConfig config;
+	private @Nullable FaceConfig detected;
 	private int bits = -1;
 
 	/** The skin to draw for these L/R/M bits; uploads to the GPU only when the source, the face config or the bits changed. */
-	PlayerSkin skinFor(PlayerSkin src, FaceConfig cfg, int newBits) {
+	PlayerSkin skinFor(PlayerSkin src, @Nullable FaceConfig cfg, int newBits) {
 		if (newBits == 0) return src;
 		Identifier path = src.body().texturePath();
 		if (!path.equals(source)) {
@@ -32,6 +33,7 @@ final class FaceSkin {
 			base = pixelsOf(path);
 		}
 		if (base == null) return src;
+		if (cfg == null) cfg = detected != null ? detected : (detected = FacePatch.detect(base));
 		if (texture == null) {
 			texture = new DynamicTexture(() -> "blocktuberhud face", new NativeImage(64, 64, true));
 			Minecraft.getInstance().getTextureManager().register(ID, texture);
@@ -57,6 +59,7 @@ final class FaceSkin {
 		base = null;
 		skin = null;
 		config = null;
+		detected = null;
 		bits = -1;
 	}
 

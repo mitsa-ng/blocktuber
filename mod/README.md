@@ -47,7 +47,7 @@ With `tracking` on (the default), the mod keeps a WebSocket open to the local Bl
 
 While rig messages from BlockTuber keep arriving (the last one less than 1 second old), the HUD figure, and only the HUD figure, copies them. Otherwise it shows the normal in-game pose as before.
 
-Animated: head yaw, pitch and roll; body yaw and roll (the torso, head and arms turn around the hips); both arms (forward/back and sideways); both legs; blinking of each eye and the mouth, painted into a private copy of the skin of the HUD figure (custom skin or account skin) using the face pixels BlockTuber sends, default eyes and mouth if none. Not animated: nametag, camera, cape (it does not follow the body tilt), and the skin BlockTuber sends (ignored). Messages are size limited and validated; malformed ones are dropped.
+Animated: head yaw, pitch and roll; body yaw and roll (the torso, head and arms turn around the hips); both arms (forward/back and sideways); both legs; blinking of each eye and the mouth, painted into a private copy of the skin of the HUD figure (custom skin or account skin) using the face pixels you picked in BlockTuber; if you picked none, the mod finds the eyes and mouth of its own skin (a guess from the colours, with the default pixels as fallback). Not animated: nametag, camera, cape (it does not follow the body tilt), and the skin BlockTuber sends (ignored). Messages are size limited and validated; malformed ones are dropped.
 
 ## Build
 

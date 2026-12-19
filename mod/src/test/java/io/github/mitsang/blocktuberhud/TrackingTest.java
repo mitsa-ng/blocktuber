@@ -72,7 +72,7 @@ class TrackingTest {
 	}
 
 	@Test void parsesFaces() {
-		assertEquals(FaceConfig.DEFAULT, ((Look) TrackingMessage.parse("{\"type\":\"look\",\"sticky\":true,\"faces\":null,\"nametag\":{},\"camera\":{}}")).faces());
+		assertNull(((Look) TrackingMessage.parse("{\"type\":\"look\",\"sticky\":true,\"faces\":null,\"nametag\":{},\"camera\":{}}")).faces());
 		Look l = (Look) TrackingMessage.parse("{\"type\":\"look\",\"faces\":{\"eyeL\":[1,2],\"eyeR\":[],\"mouth\":[63],\"lidColor\":[1,2,3],\"mouthColor\":[255,0,9]}}");
 		assertArrayEquals(new int[] {1, 2}, l.faces().eyeL());
 		assertEquals(0, l.faces().eyeR().length);
@@ -130,6 +130,44 @@ class TrackingTest {
 		FaceConfig top = new FaceConfig(new int[] {0}, new int[0], new int[0], null, new int[] {0, 0, 0});
 		assertEquals(s[8 * 64 + 8], FacePatch.patch(s, top, FacePatch.L)[8 * 64 + 8]);
 		assertArrayEquals(s, FacePatch.patch(s, FaceConfig.DEFAULT, 0));
+	}
+
+	/** Face rows top to bottom; base layer first, then the hat layer ('.' is transparent). H hair, S skin, s shaded skin, B fringe shadow, D d e eye shades, W eye white, M mouth. */
+	private static int[] face(String base, String hat) {
+		java.util.Map<Character, Integer> c = java.util.Map.of('H', 0xFFFFFFFF, 'S', 0xFFFFEDDB, 's', 0xFFFFD9CF, 'B', 0xFFE2AFBA,
+			'D', 0xFF4F6466, 'd', 0xFF6A9194, 'e', 0xFFB0E8D7, 'W', 0xFFF8F8F8, 'M', 0xFFFA9AB0, '.', 0);
+		int[] s = new int[64 * 64];
+		for (int i = 0; i < 64; i++) {
+			s[(8 + i / 8) * 64 + 8 + i % 8] = c.get(base.charAt(i));
+			s[(8 + i / 8) * 64 + 40 + i % 8] = c.get(hat.charAt(i));
+		}
+		return s;
+	}
+
+	@Test void detectsTallEyesAndLowMouth() {
+		// eyes three rows high next to hair that covers the outer column, a hair lock between them, mouth in the last row
+		FaceConfig f = FacePatch.detect(face(
+			"HHHHHHHH" + "HHHHHHHH" + "HBBBBBBH" + "BssssssB" + "DDsSSsDD" + "sdSSSSds" + "seSSSSes" + "sSSMMSSs",
+			"HHHHHHHH" + "HHHHHHHH" + "HHHHHHHH" + "HH.HH.HH" + "H..HH..H" + "H..H...H" + "H......H" + "H......H"));
+		assertArrayEquals(new int[] {32, 33, 41, 49}, f.eyeR()); // 32 is under the hair but shows at its edge
+		assertArrayEquals(new int[] {38, 39, 46, 54}, f.eyeL());
+		assertArrayEquals(new int[] {59, 60}, f.mouth());
+		assertArrayEquals(new int[] {0xFF, 0xED, 0xDB}, f.lidColor());
+	}
+
+	@Test void detectsClassicFaceAndFallsBack() {
+		// brown hair, eyes of a white and a dark pixel in row 4, a nose in row 5, mouth in row 6
+		String none = ".".repeat(64);
+		FaceConfig f = FacePatch.detect(face(
+			"DDDDDDDD" + "DDDDDDDD" + "DSSSSSSD" + "SSSSSSSS" + "SWdSSdWS" + "SSSssSSS" + "SSMMMMSS" + "SSSSSSSS", none));
+		assertArrayEquals(new int[] {33, 34}, f.eyeR());
+		assertArrayEquals(new int[] {37, 38}, f.eyeL());
+		assertArrayEquals(new int[] {50, 51, 52, 53}, f.mouth());
+		// nothing to find: one flat colour
+		FaceConfig flat = FacePatch.detect(face("S".repeat(64), none));
+		assertArrayEquals(FaceConfig.DEFAULT.eyeL(), flat.eyeL());
+		assertArrayEquals(FaceConfig.DEFAULT.mouth(), flat.mouth());
+		assertNull(flat.lidColor());
 	}
 
 	@Test void mouthIsDrawnOverEyes() {

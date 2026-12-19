@@ -25,6 +25,7 @@ public final class TrackingMessage {
 		public static final FaceConfig DEFAULT = new FaceConfig(new int[] {37, 38}, new int[] {33, 34}, new int[] {51, 52}, null, new int[] {90, 40, 40});
 	}
 
+	/** faces is null when the app has no custom face pixels; the receiver then picks them for its own skin. */
 	public record Look(FaceConfig faces) implements Message {}
 
 	private static final class Bad extends RuntimeException {
@@ -42,7 +43,7 @@ public final class TrackingMessage {
 			String type = o.has("type") && o.get("type").isJsonPrimitive() ? o.get("type").getAsString() : "";
 			return switch (type) {
 				case "rig" -> rig(o.get("rig"));
-				case "look" -> o.get("faces") == null || o.get("faces").isJsonNull() ? new Look(FaceConfig.DEFAULT) : new Look(faces(o.get("faces")));
+				case "look" -> o.get("faces") == null || o.get("faces").isJsonNull() ? new Look(null) : new Look(faces(o.get("faces")));
 				default -> null;
 			};
 		} catch (IOException | RuntimeException e) {

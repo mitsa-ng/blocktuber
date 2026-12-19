@@ -55,7 +55,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 	private static boolean openRequested;
 	private static @Nullable RelayClient relay;
 	private static volatile @Nullable Latest latest;
-	private static volatile FaceConfig faces = FaceConfig.DEFAULT;
+	private static volatile @Nullable FaceConfig faces; // null: detect them from the skin
 	private static final FaceSkin FACE_SKIN = new FaceSkin();
 	private static final FacePatch.Expression EXPRESSION = new FacePatch.Expression();
 
@@ -168,7 +168,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		if (relay != null) relay.stop();
 		relay = null;
 		latest = null;
-		faces = FaceConfig.DEFAULT;
+		faces = null;
 		EXPRESSION.reset();
 		FACE_SKIN.release();
 	}
