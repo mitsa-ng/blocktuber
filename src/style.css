@@ -31,7 +31,7 @@ button.primary { color: #fff; background: #2b6cd4; border-color: #2b6cd4; font-w
 #drop { position: fixed; inset: 12px; display: grid; place-items: center; text-align: center; font-size: 18px; background: rgba(16, 17, 20, 0.85); border: 2px dashed #ebebeb; border-radius: 4px; pointer-events: none; }
 #drop[hidden], .preview[hidden] { display: none; }
 
-dialog.faces { margin: 12px; width: 340px; padding: 12px; color: #ebebeb; background: #1f1f1f; border: 1px solid #5a5a5a; border-radius: 4px; }
+dialog.faces { margin: 12px; width: 300px; padding: 12px; color: #ebebeb; background: #1f1f1f; border: 1px solid #5a5a5a; border-radius: 4px; }
 dialog.faces::backdrop { background: transparent; }
 dialog.faces h2 { margin: 0 0 4px; font-size: 15px; }
 dialog.faces .note { margin: 4px 0 8px; font-size: 12px; color: #b8b8b8; }

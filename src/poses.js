@@ -6,7 +6,7 @@ const EASE = 0.2;
 // Each pose returns only the parts it controls; the rest stays with tracking.
 export const POSES = {
   wave: (t) => ({ armL: { x: 0, z: 2.5 + 0.35 * Math.sin(t * 10) } }),
-  tpose: () => ({ armL: { x: 0, z: PI / 2 }, armR: { x: 0, z: -PI / 2 } }),
+  tPose: () => ({ armL: { x: 0, z: PI / 2 }, armR: { x: 0, z: -PI / 2 } }),
   sit: () => ({ legL: { x: -PI / 2 }, legR: { x: -PI / 2 }, armL: { x: -0.35, z: 0.1 }, armR: { x: -0.35, z: -0.1 } }),
   cheer: (t) => {
     const b = 0.2 * Math.sin(t * 8);

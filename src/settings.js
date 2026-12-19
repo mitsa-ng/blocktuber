@@ -5,7 +5,7 @@ const KEY = 'blocktuber.settings';
 export const DEFAULTS = {
   mirror: true, trackPose: true, smoothing: 0.08, headGain: 1, mouthSource: 'face', micGain: 1,
   background: { mode: 'chroma', color: '#00ff00' }, nametag: { text: '', visible: false },
-  camera: { distance: 70, height: 22, fov: 30 }, faces: null, slim: null,
+  camera: { distance: 90, height: 18, fov: 30 }, faces: null, slim: null,
 };
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);

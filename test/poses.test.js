@@ -16,7 +16,7 @@ test('poses are partial rigs with finite numbers', () => {
 
 test('sign conventions', () => {
   assert.ok(POSES.wave(0.2).armL.z > 0);
-  assert.ok(POSES.tpose().armL.z > 1 && POSES.tpose().armR.z < -1);
+  assert.ok(POSES.tPose().armL.z > 1 && POSES.tPose().armR.z < -1);
   assert.ok(POSES.sit().legL.x < 0 && POSES.sit().legR.x < 0);
   assert.ok(POSES.cheer(0).armL.z > 0 && POSES.cheer(0).armR.z < 0);
 });
@@ -25,8 +25,8 @@ test('poser eases in, out, and never mutates input', () => {
   const p = createPoser();
   const rig = neutralRig();
   const snap = JSON.stringify(rig);
-  p.trigger('tpose');
-  assert.equal(p.active, 'tpose');
+  p.trigger('tPose');
+  assert.equal(p.active, 'tPose');
   const mid = p.apply(rig, 0.1, 1);
   assert.ok(mid.armL.z > 0.5 && mid.armL.z < Math.PI / 2 - 0.1);
   const full = p.apply(rig, 0.2, 1);

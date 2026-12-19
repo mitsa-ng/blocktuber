@@ -87,6 +87,9 @@ export function createUI({ settings, stage, poseNames, actions }) {
   const fSkin = folder('Skin', true);
   const skinNote = note(fSkin, 'Skin: built-in default');
   button(fSkin, 'Load skin PNG', async () => { const f = await pick('image/png'); if (f) actions.pickSkin(f); });
+  const player = { name: '' };
+  fSkin.add(player, 'name').name('Player name');
+  button(fSkin, 'Load player skin', () => actions.playerSkin(player.name.trim()));
   const armsProxy = { arms: 'auto' };
   const armsCtl = fSkin.add(armsProxy, 'arms', { Auto: 'auto', Classic: 'classic', Slim: 'slim' }).name('Arms').onChange((v) => {
     settings.slim = v === 'auto' ? null : v === 'slim';
@@ -284,7 +287,7 @@ export function createUI({ settings, stage, poseNames, actions }) {
     return dlg;
   }
 
-  // ---- hotkeys
+  // ---- hotkeys (capture: lil-gui stops keydown from bubbling out of its panel, which would kill hotkeys while a panel button has focus)
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (dialog?.open || (e.target instanceof Element && e.target.closest('input, select, textarea, dialog, [contenteditable]'))) return;
@@ -293,7 +296,7 @@ export function createUI({ settings, stage, poseNames, actions }) {
     else if (k === 'c') actions.calibrate();
     else if (k === '0') setPose(null);
     else if (/^[1-9]$/.test(k) && poseNames[k - 1]) setPose(poseNames[k - 1]);
-  });
+  }, true);
 
   return {
     video, say, setWebcam, setMic, setMicLevel, refresh,

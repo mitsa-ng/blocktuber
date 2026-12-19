@@ -21,7 +21,7 @@ test('drops unknown keys, repairs types/enums/ranges', () => {
   assert.equal(s.mouthSource, 'face');
   assert.deepEqual(s.background, DEFAULTS.background);
   assert.equal(s.camera.fov, 90);
-  assert.equal(s.camera.distance, 70);
+  assert.equal(s.camera.distance, 90);
   assert.equal(s.slim, null);
   assert.deepEqual(s.nametag, { text: '', visible: true });
 });

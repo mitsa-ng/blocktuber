@@ -16,7 +16,7 @@ Both commands fetch the two MediaPipe models into `models/` if they are missing.
 
 ## Use
 
-- Skin: drop a 64x64 PNG on the window, or use Skin > Load skin PNG. Arms are classic or slim; Auto reads it from the skin.
+- Skin: drop a 64x64 PNG on the window, use Skin > Load skin PNG, or type a Minecraft player name and press Load player skin (this asks Mojang's servers for that player's skin, so it needs an internet connection). Arms are classic or slim; Auto reads it from the skin.
 - Webcam: press Start webcam. The first start loads the models and can take several seconds.
 - Calibrate: look straight at the camera and press C. That head position becomes neutral.
 - Poses: keys 1 to 9 start a pose, 0 stops it. The Poses folder has the same buttons.
@@ -46,4 +46,4 @@ Both commands fetch the two MediaPipe models into `models/` if they are missing.
 
 Uses three.js, MediaPipe Tasks Vision, lil-gui and ws.
 
-Not affiliated with or endorsed by Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. No game assets are included; bring your own skin PNG.
+Not affiliated with or endorsed by Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. No game assets are included; bring your own skin PNG or load one by player name from Mojang's public skin service.

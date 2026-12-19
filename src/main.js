@@ -55,7 +55,7 @@ function runLoop(step) {
   let last = performance.now();
   const tick = (now) => {
     requestAnimationFrame(tick);
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); // first rAF timestamp can precede `last`
     last = now;
     step(dt, now / 1000);
     stage.render();
@@ -148,7 +148,15 @@ async function startStudio() {
   const sendLook = () => relay.send({ type: 'look', sticky: true, faces: settings.faces, nametag: settings.nametag, camera: settings.camera });
 
   const ui = createUI({ settings, stage, poseNames: Object.keys(POSES), actions: {
-    changed, toggleWebcam, calibrate, handleFile, pickSkin: (f) => run(() => setSkin(f)), pickCape: (f) => run(() => setCape(f)),
+    changed, toggleWebcam, calibrate, handleFile, pickSkin: (f) => run(() => setSkin(f)),
+    playerSkin: (name) => run(async () => {
+      if (!/^[A-Za-z0-9_]{1,16}$/.test(name)) throw new Error('Player names are 1 to 16 letters, digits or underscores.');
+      ui.say(`Loading the skin of ${name}...`);
+      const res = await fetch(`/skin/${name}`);
+      if (!res.ok) throw new Error(await res.text());
+      await setSkin(new File([await res.blob()], `${name}.png`, { type: 'image/png' }));
+      ui.say(`Loaded the skin of ${name}.`);
+    }), pickCape: (f) => run(() => setCape(f)),
     removeCape() { cape = null; stage.setCape(null); sendCape(); ui.setCapeInfo('none'); },
     defaultSkin() { skin = defaultSkin(); pushSkin(); ui.setSkinInfo('built-in default'); },
     pickBackground: (f) => run(() => setBackground(f)),

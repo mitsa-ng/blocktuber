@@ -94,3 +94,38 @@ test('oversized message closes the connection', async () => {
   // 1006 when the server drops the socket before the client finishes writing 2 MiB
   assert.ok([1009, 1006].includes(await closed));
 });
+
+test('player skin proxy: found, unknown player, bad name, hostile texture host, upstream down', async () => {
+  const textures = (url) => Buffer.from(JSON.stringify({ textures: url ? { SKIN: { url } } : {} })).toString('base64');
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
+  const calls = [];
+  const fake = async (url) => {
+    url = String(url); calls.push(url);
+    if (url.includes('/minecraft/Down')) throw new Error('offline');
+    if (url.includes('/minecraft/Nobody')) return new Response('', { status: 404 });
+    if (url.includes('/users/profiles/minecraft/')) return json({ id: (url.endsWith('Evil') ? 'e' : url.endsWith('Plain') ? 'd' : 'a').repeat(32) });
+    if (url.includes('/session/')) {
+      return json({ properties: [{ name: 'textures', value: textures(
+        url.endsWith('e'.repeat(32)) ? 'http://127.0.0.1:1/internal' : url.endsWith('d'.repeat(32)) ? null : 'http://textures.minecraft.net/texture/abc') }] });
+    }
+    return new Response('PNGDATA');
+  };
+  const s = await createServer({ root: dir, fetch: fake });
+  try {
+    const get = (p) => fetch(`http://127.0.0.1:${s.port}${p}`);
+    const ok = await get('/skin/Some_Player1');
+    assert.equal(ok.status, 200);
+    assert.equal(ok.headers.get('content-type'), 'image/png');
+    assert.equal(await ok.text(), 'PNGDATA');
+    assert.equal(calls.at(-1), 'https://textures.minecraft.net/texture/abc');
+    assert.equal((await get('/skin/Nobody')).status, 404);
+    assert.equal((await get('/skin/Plain')).status, 404);
+    assert.equal((await get('/skin/Down')).status, 502);
+    calls.length = 0;
+    assert.equal((await get('/skin/Evil')).status, 502);
+    assert.ok(!calls.some((u) => u.includes('127.0.0.1')), 'must not fetch a non-Mojang texture host');
+    calls.length = 0;
+    for (const bad of ['/skin/has-dash', '/skin/' + 'x'.repeat(17), '/skin/a/b', '/skin/']) assert.equal((await get(bad)).status, 404);
+    assert.equal(calls.length, 0, 'invalid names never reach the network');
+  } finally { await s.close(); }
+});
