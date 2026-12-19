@@ -91,5 +91,6 @@ test('oversized message closes the connection', async () => {
   const a = await open();
   const closed = new Promise((r) => a.ws.on('close', (code) => r(code)));
   a.ws.send('x'.repeat(2 << 20));
-  assert.equal(await closed, 1009);
+  // 1006 when the server drops the socket before the client finishes writing 2 MiB
+  assert.ok([1009, 1006].includes(await closed));
 });
