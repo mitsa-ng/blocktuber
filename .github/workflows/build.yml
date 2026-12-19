@@ -15,6 +15,7 @@ jobs:
           - { os: ubuntu-latest, script: dist, name: linux-appimage }
           - { os: ubuntu-latest, script: apk, name: android-apk }
           - { os: macos-latest, script: ipa, name: ios-ipa-unsigned }
+          - { os: macos-latest, script: dist, name: macos-dmg }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +32,7 @@ jobs:
           name: ${{ matrix.name }}
           path: |
             dist/*.exe
+            dist/*.dmg
             dist/*.AppImage
             dist/*.apk
             dist/*.ipa

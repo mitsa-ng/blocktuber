@@ -48,7 +48,22 @@
       "category": "Video"
     },
     "mac": {
-      "target": "dir"
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.video",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "The camera tracks your face and arms to move the avatar. Video stays on this Mac.",
+        "NSMicrophoneUsageDescription": "The microphone level opens the avatar's mouth and is recorded when you record a video."
+      }
     }
   }
 }

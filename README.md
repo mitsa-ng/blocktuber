@@ -33,13 +33,15 @@ Both commands fetch the two MediaPipe models into `models/` if they are missing.
 
 ## Packages
 
-The `build` workflow (Actions tab, Run workflow) builds all four and attaches them to the run. Pushing a tag like `v0.1.0` also publishes them as a release.
+The `build` workflow (Actions tab, Run workflow) builds all five and attaches them to the run. Pushing a tag like `v0.1.0` also publishes them as a release.
 
 | Command | Output | Needs |
 |---|---|---|
-| `npm run dist` | `dist/*.exe` (Windows, portable) or `dist/*.AppImage` (Linux), for the system you run it on | nothing extra |
+| `npm run dist` | `dist/*.exe` (Windows, portable), `dist/*.AppImage` (Linux) or `dist/*.dmg` (macOS, Apple silicon and Intel), for the system you run it on | nothing extra |
 | `npm run apk` | `dist/BlockTuber-debug.apk` (debug-signed, installable directly) | Node 24+, Android SDK, JDK 21 or newer |
 | `npm run ipa` | `dist/BlockTuber-unsigned.ipa` | Node 24+, macOS with Xcode |
+
+The dmg is not signed with an Apple Developer ID or notarized. The first time, right-click the app and choose Open, or allow it under System Settings > Privacy & Security.
 
 The IPA is unsigned: iOS will not install it as is. Sign it with your own Apple ID through a sideloading tool, or open `ios/App/App.xcodeproj` in Xcode and run it on your device with your team selected.
 
