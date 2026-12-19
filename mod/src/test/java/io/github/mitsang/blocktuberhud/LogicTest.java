@@ -58,9 +58,25 @@ class LogicTest {
 		assertTrue(SkinFile.read(png("d.png", 64, 64, true), true).slim());
 	}
 
+	@Test void legacySkinBecomes64x64() throws IOException {
+		BufferedImage old = new BufferedImage(64, 32, BufferedImage.TYPE_INT_ARGB);
+		for (int y = 0; y < 32; y++) for (int x = 0; x < 64; x++) old.setRGB(x, y, 0xFF000000);
+		old.setRGB(0, 20, 0xFFFF0000); // first pixel of the right leg's outer side
+		Path f = dir.resolve("legacy.png");
+		ImageIO.write(old, "png", f.toFile());
+		SkinFile skin = SkinFile.read(f, null);
+		assertFalse(skin.slim());
+		BufferedImage img = ImageIO.read(new java.io.ByteArrayInputStream(skin.png()));
+		assertEquals(64, img.getHeight());
+		assertEquals(0xFFFF0000, img.getRGB(27, 52)); // mirrored onto the left leg's outer side
+		assertEquals(0xFF000000, img.getRGB(44, 52)); // left arm copied from the right arm
+		assertEquals(0, img.getRGB(40, 8) >>> 24); // solid hat area is hidden
+		assertEquals(0xFF000000, img.getRGB(44, 20)); // the arm next to it is kept
+	}
+
 	@Test void rejectsBadFiles() throws IOException {
 		assertThrows(IOException.class, () -> SkinFile.read(png("w.png", 100, 100, false), null));
-		assertThrows(IOException.class, () -> SkinFile.read(png("l.png", 64, 32, false), null));
+		assertThrows(IOException.class, () -> SkinFile.read(png("l.png", 64, 48, false), null));
 		Path txt = dir.resolve("t.png");
 		Files.writeString(txt, "hello world, not a png");
 		assertThrows(IOException.class, () -> SkinFile.read(txt, null));

@@ -6,7 +6,7 @@
 	"blocktuberhud.settings.size": "Size: %s",
 	"blocktuberhud.settings.margin": "Margin: %s",
 	"blocktuberhud.settings.skin": "Skin file (empty uses your account skin)",
-	"blocktuberhud.settings.skin.hint": "Path to a 64x64 PNG",
+	"blocktuberhud.settings.skin.hint": "Path to a 64x64 or 64x32 PNG",
 	"blocktuberhud.settings.skin.rejected": "Skin file rejected: %s",
 	"blocktuberhud.settings.save_failed": "Could not save the config: %s",
 	"blocktuberhud.settings.arms": "Arms",

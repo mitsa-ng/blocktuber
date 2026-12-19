@@ -1,5 +1,6 @@
 package io.github.mitsang.blocktuberhud.gametest;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -115,6 +116,14 @@ public class ScreenshotTest implements FabricClientGameTest {
 			rigShot(ctx, out, ctrl, "07_blinkL", "{\"blinkL\":1}", 15);
 			rigShot(ctx, out, ctrl, "08_blinkR", "{\"blinkR\":1}", 15);
 			rigShot(ctx, out, ctrl, "09_mouth", "{\"mouth\":1}", 15);
+			rigShot(ctx, out, ctrl, "14_body_roll_+0.4", "{\"body\":{\"roll\":0.4}}", 15);
+			rigShot(ctx, out, ctrl, "14b_body_yaw_+0.6", "{\"body\":{\"yaw\":0.6}}", 15);
+			rigShot(ctx, out, ctrl, "14c_body_roll_head_roll_arm", "{\"body\":{\"roll\":0.4},\"head\":{\"roll\":0.4},\"armL\":{\"z\":1.57}}", 15);
+			if (Files.exists(skins.resolve("legacy_skin.png"))) {
+				setConfig(ctx, cfg, "{\"size\":80,\"skinFile\":\"" + skins.resolve("legacy_skin.png") + "\"," + url + "}");
+				rigShot(ctx, out, ctrl, "15_legacy_64x32_t_pose", "{\"armL\":{\"z\":1.5708},\"armR\":{\"z\":-1.5708},\"legL\":{\"x\":-0.6}}", 20);
+				setConfig(ctx, cfg, "{\"size\":80," + face + "," + url + "}");
+			}
 			rigShot(ctx, out, ctrl, "10_sender_stopped_1s+", "{\"stop\":true}", 40);
 			rigShot(ctx, out, ctrl, "10b_sender_resumed", "{\"head\":{\"yaw\":0.6},\"mouth\":1}", 15);
 
@@ -198,10 +207,18 @@ public class ScreenshotTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.player.connection.sendCommand("blocktuberhud"));
 			waitForSettings(ctx);
 			click(ctx, w -> w.getMessage().getString().startsWith("Show figure"), 0.5);
-			ctx.getInput().pressKey(256);
+			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			ctx.waitFor(mc -> mc.gui.screen() == null, 100);
 			ctx.waitTicks(10);
 			shot(ctx, out, "12i_after_escape");
 			saveText(out, "12_config_after_escape.json", cfg);
+
+			ctx.getInput().pressKey(InputConstants.KEY_H);
+			waitForSettings(ctx);
+			ctx.waitTicks(10);
+			shot(ctx, out, "16_key_h_opens_settings");
+			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			ctx.waitFor(mc -> mc.gui.screen() == null, 100);
 		}
 	}
 

@@ -62,7 +62,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, BlockTuberHudClient::draw);
-		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.blocktuberhud.settings", InputConstants.UNKNOWN.getValue(),
+		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.blocktuberhud.settings", InputConstants.KEY_H,
 			KeyMapping.Category.register(Identifier.fromNamespaceAndPath("blocktuberhud", "main"))));
 		// the chat screen closes right after a command runs, so the screen opens from a later tick
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

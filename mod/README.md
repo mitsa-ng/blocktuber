@@ -16,7 +16,7 @@ Drop `blocktuberhud-0.1.0.jar` into the `mods/` folder.
 
 ## Settings screen
 
-Run `/blocktuberhud`, or bind the key "Open BlockTuber HUD settings" (Controls, category "BlockTuber HUD"; unbound by default). The screen has Show figure, Size, Margin, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim) and BlockTuber tracking. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
+Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim) and BlockTuber tracking. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
 
 ## Config
 
@@ -27,7 +27,7 @@ Run `/blocktuberhud`, or bind the key "Open BlockTuber HUD settings" (Controls, 
 ```
 
 - `enabled`: `false` hides the figure.
-- `skinFile`: empty uses the account skin. Otherwise a path to a PNG, absolute or relative to the `config/` folder. It must be a regular file of at most 1 MiB, a PNG, exactly 64x64. If it is rejected, a warning is logged and the account skin is used.
+- `skinFile`: empty uses the account skin. Otherwise a path to a PNG, absolute or relative to the `config/` folder. It must be a regular file of at most 1 MiB, a PNG, 64x64 or legacy 64x32 (converted the way the game does it). If it is rejected, a warning is logged and the account skin is used.
 - `slim`: `null` auto-detects for a custom file (pixel (54,20) fully transparent means slim) and uses the account's own model for the account skin. `true` or `false` forces the arm width.
 - `size`: figure scale, 8 to 160 (the inventory figure uses 30).
 - `margin`: gap to the screen edges in GUI pixels, 0 to 64.
@@ -46,7 +46,7 @@ With `tracking` on (the default), the mod keeps a WebSocket open to the local Bl
 
 While rig messages from BlockTuber keep arriving (the last one less than 1 second old), the HUD figure, and only the HUD figure, copies them. Otherwise it shows the normal in-game pose as before.
 
-Animated: head yaw, pitch and roll; both arms (forward/back and sideways); both legs; blinking of each eye and the mouth, painted into a private copy of the skin of the HUD figure (custom skin or account skin) using the face pixels BlockTuber sends, default eyes and mouth if none. Not animated: body yaw and roll (the torso, arms and head are separate parts in Minecraft's model, so tilting the body would need a hand-written pivot), nametag, camera, cape, and the skin BlockTuber sends (ignored). Messages are size limited and validated; malformed ones are dropped.
+Animated: head yaw, pitch and roll; body yaw and roll (the torso, head and arms turn around the hips); both arms (forward/back and sideways); both legs; blinking of each eye and the mouth, painted into a private copy of the skin of the HUD figure (custom skin or account skin) using the face pixels BlockTuber sends, default eyes and mouth if none. Not animated: nametag, camera, cape (it does not follow the body tilt), and the skin BlockTuber sends (ignored). Messages are size limited and validated; malformed ones are dropped.
 
 ## Build
 
@@ -60,7 +60,6 @@ The jar is `build/libs/blocktuberhud-0.1.0.jar`. `./gradlew test` runs the unit 
 
 ## Limits
 
-- Legacy 64x32 skins are not supported (rejected like any non 64x64 file).
 - Capes and elytra are not drawn for a custom skin.
 - Client only; other players cannot see your custom skin.
 

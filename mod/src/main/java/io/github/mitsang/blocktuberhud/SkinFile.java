@@ -2,6 +2,7 @@ package io.github.mitsang.blocktuberhud;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,14 +29,44 @@ public record SkinFile(byte[] png, boolean slim) {
 			reader.setInput(in);
 			// check the header size before decoding so a tiny file cannot expand to a huge image
 			int w = reader.getWidth(0), h = reader.getHeight(0);
-			if (w != 64 || h != 64) throw new IOException("skin must be 64x64 but is " + w + "x" + h + " (64x32 is not supported)");
+			if (w != 64 || (h != 64 && h != 32)) throw new IOException("skin must be 64x64 (or legacy 64x32) but is " + w + "x" + h);
 			img = reader.read(0);
 			reader.dispose();
 		} catch (RuntimeException e) {
 			throw new IOException("cannot decode PNG: " + e.getMessage());
 		}
-		// a fully transparent pixel in the right arm's outer layer marks the 3 pixel wide slim arm
-		boolean slim = forceSlim != null ? forceSlim : (img.getRGB(54, 20) >>> 24) == 0;
+		boolean legacy = img.getHeight() == 32;
+		if (legacy) {
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			ImageIO.write(fromLegacy(img), "png", out);
+			bytes = out.toByteArray();
+		}
+		// a fully transparent pixel in the right arm's outer layer marks the 3 pixel wide slim arm; legacy skins predate slim arms
+		boolean slim = forceSlim != null ? forceSlim : !legacy && (img.getRGB(54, 20) >>> 24) == 0;
 		return new SkinFile(bytes, slim);
+	}
+
+	/** A legacy 64x32 skin as 64x64, the way vanilla converts it: the left arm and leg are mirrored copies of the right ones. */
+	private static BufferedImage fromLegacy(BufferedImage old) {
+		BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+		img.setRGB(0, 0, 64, 32, old.getRGB(0, 0, 64, 32, null, 0, 64), 0, 64);
+		mirrorLimb(img, 0, 16, 16, 48);
+		mirrorLimb(img, 40, 16, 32, 48);
+		// old skins often filled the unused hat area with a solid colour; vanilla hides the hat when nothing right of the head is transparent
+		for (int y = 0; y < 32; y++) for (int x = 32; x < 64; x++) if ((img.getRGB(x, y) >>> 24) < 128) return img;
+		for (int y = 0; y < 16; y++) for (int x = 32; x < 64; x++) img.setRGB(x, y, 0);
+		return img;
+	}
+
+	/** Limb (4x12x4 at u,v) to a mirrored copy at (du,dv); the two side faces swap places. */
+	private static void mirrorLimb(BufferedImage d, int u, int v, int du, int dv) {
+		int dx = du - u, dy = dv - v;
+		for (int[] f : new int[][] {{4, 4, 4, 0}, {8, 4, 4, 0}, {4, 4, 12, 4}, {12, 4, 12, 4}}) copyFlipped(d, u + f[0], v + f[3], f[1], f[2], u + f[0] + dx, v + f[3] + dy);
+		copyFlipped(d, u, v + 4, 4, 12, u + 8 + dx, v + 4 + dy);
+		copyFlipped(d, u + 8, v + 4, 4, 12, u + dx, v + 4 + dy);
+	}
+
+	private static void copyFlipped(BufferedImage d, int sx, int sy, int w, int h, int dx, int dy) {
+		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) d.setRGB(dx + w - 1 - x, dy + y, d.getRGB(sx + x, sy + y));
 	}
 }
