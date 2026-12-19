@@ -1,0 +1,23 @@
+{
+  "name": "blocktuber",
+  "version": "0.1.0",
+  "description": "Webcam face tracking for a 3D block-style skin avatar. Runs locally.",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node scripts/fetch-models.mjs && electron .",
+    "web": "node scripts/fetch-models.mjs && node server.js",
+    "models": "node scripts/fetch-models.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "lil-gui": "^0.21.0",
+    "three": "^0.187.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}
