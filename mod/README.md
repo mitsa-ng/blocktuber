@@ -16,14 +16,14 @@ Drop `blocktuberhud-0.1.0.jar` into the `mods/` folder.
 
 ## Settings screen
 
-Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim) and BlockTuber tracking. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
+Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Facing, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim) and BlockTuber tracking. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
 
 ## Config
 
 `config/blocktuberhud.json` is created on first run (the settings screen writes it too):
 
 ```json
-{ "enabled": true, "skinFile": "", "slim": null, "size": 40, "margin": 8, "tracking": true, "trackingUrl": "ws://127.0.0.1:8765/relay" }
+{ "enabled": true, "skinFile": "", "slim": null, "size": 40, "margin": 8, "facing": 0, "tracking": true, "trackingUrl": "ws://127.0.0.1:8765/relay" }
 ```
 
 - `enabled`: `false` hides the figure.
@@ -31,6 +31,7 @@ Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under C
 - `slim`: `null` auto-detects for a custom file (pixel (54,20) fully transparent means slim) and uses the account's own model for the account skin. `true` or `false` forces the arm width.
 - `size`: figure scale, 8 to 160 (the inventory figure uses 30).
 - `margin`: gap to the screen edges in GUI pixels, 0 to 64.
+- `facing`: which way the figure faces, in degrees, -180 to 180. 0 faces you, positive turns it toward the right edge of the screen.
 - `tracking`: `false` never opens a connection. See Tracking.
 - `trackingUrl`: the BlockTuber relay. Only `ws://` with host `127.0.0.1`, `localhost` or `[::1]` is accepted (any path, port optional); anything else logs a warning and tracking stays off.
 

@@ -184,7 +184,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		state.shadowPieces.clear();
 		state.outlineColor = 0;
 		if (state instanceof LivingEntityRenderState living) {
-			living.bodyRot = 180.0F;
+			living.bodyRot = 180.0F - config.facing();
 			living.yRot = 0.0F;
 			living.xRot = 0.0F;
 			living.boundingBoxWidth /= living.scale;

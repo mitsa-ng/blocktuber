@@ -20,12 +20,13 @@ class LogicTest {
 	}
 
 	@Test void clampsAndRejectsWrongTypes() {
-		HudConfig.Result r = HudConfig.parse("{\"size\":9999,\"margin\":-5,\"enabled\":\"yes\",\"slim\":true}");
+		HudConfig.Result r = HudConfig.parse("{\"size\":9999,\"margin\":-5,\"facing\":-999,\"enabled\":\"yes\",\"slim\":true}");
 		assertEquals(160, r.config().size());
 		assertEquals(0, r.config().margin());
+		assertEquals(-180, r.config().facing());
 		assertTrue(r.config().enabled());
 		assertEquals(Boolean.TRUE, r.config().slim());
-		assertEquals(3, r.warnings().size());
+		assertEquals(4, r.warnings().size());
 	}
 
 	@Test void malformedJsonUsesDefaultsAndKeepsFile() throws IOException {

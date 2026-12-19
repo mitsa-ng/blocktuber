@@ -49,23 +49,27 @@ public class HudSettingsScreen extends Screen {
 		layout.addTitleHeader(title, font);
 		LinearLayout body = layout.addToContents(LinearLayout.vertical().spacing(4));
 		body.addChild(CycleButton.onOffBuilder(draft.enabled()).create(0, 0, WIDTH, 20, Component.translatable("blocktuberhud.settings.show"),
-			(b, v) -> change(new HudConfig(v, draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.tracking(), draft.trackingUrl()))));
-		body.addChild(new IntSlider("blocktuberhud.settings.size", draft.size(), HudConfig.SIZE_MIN, HudConfig.SIZE_MAX,
-			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), v, draft.margin(), draft.tracking(), draft.trackingUrl()))));
-		body.addChild(new IntSlider("blocktuberhud.settings.margin", draft.margin(), HudConfig.MARGIN_MIN, HudConfig.MARGIN_MAX,
-			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), v, draft.tracking(), draft.trackingUrl()))));
+			(b, v) -> change(new HudConfig(v, draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl()))));
+		// size and margin share a row so the screen still fits the smallest window
+		LinearLayout row = body.addChild(LinearLayout.horizontal().spacing(4));
+		row.addChild(new IntSlider(WIDTH / 2 - 2, "blocktuberhud.settings.size", draft.size(), HudConfig.SIZE_MIN, HudConfig.SIZE_MAX,
+			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), v, draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl()))));
+		row.addChild(new IntSlider(WIDTH / 2 - 2, "blocktuberhud.settings.margin", draft.margin(), HudConfig.MARGIN_MIN, HudConfig.MARGIN_MAX,
+			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), v, draft.facing(), draft.tracking(), draft.trackingUrl()))));
+		body.addChild(new IntSlider(WIDTH, "blocktuberhud.settings.facing", draft.facing(), HudConfig.FACING_MIN, HudConfig.FACING_MAX,
+			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), v, draft.tracking(), draft.trackingUrl()))));
 		body.addChild(new StringWidget(Component.translatable("blocktuberhud.settings.skin"), font));
 		EditBox skin = body.addChild(new EditBox(font, WIDTH, 20, Component.translatable("blocktuberhud.settings.skin")));
 		skin.setMaxLength(256);
 		skin.setHint(Component.translatable("blocktuberhud.settings.skin.hint"));
 		skin.setValue(draft.skinFile());
-		skin.setResponder(v -> change(new HudConfig(draft.enabled(), v.trim(), draft.slim(), draft.size(), draft.margin(), draft.tracking(), draft.trackingUrl())));
+		skin.setResponder(v -> change(new HudConfig(draft.enabled(), v.trim(), draft.slim(), draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl())));
 		error = body.addChild(new StringWidget(WIDTH, font.lineHeight + 2, Component.empty(), font).setMaxWidth(WIDTH, StringWidget.TextOverflow.SCROLLING));
 		body.addChild(CycleButton.<Arms>builder(a -> Component.translatable(a.key), Arms.of(draft.slim())).withValues(Arms.values())
 			.create(0, 0, WIDTH, 20, Component.translatable("blocktuberhud.settings.arms"),
-				(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), v.slim, draft.size(), draft.margin(), draft.tracking(), draft.trackingUrl()))));
+				(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), v.slim, draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl()))));
 		body.addChild(CycleButton.onOffBuilder(draft.tracking()).create(0, 0, WIDTH, 20, Component.translatable("blocktuberhud.settings.tracking"),
-			(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), v, draft.trackingUrl()))));
+			(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.facing(), v, draft.trackingUrl()))));
 		showError(BlockTuberHudClient.skinError());
 
 		LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -127,8 +131,8 @@ public class HudSettingsScreen extends Screen {
 		private final int min, max;
 		private final IntConsumer onChange;
 
-		IntSlider(String key, int value, int min, int max, IntConsumer onChange) {
-			super(0, 0, WIDTH, 20, Component.translatable(key, value), (double) (value - min) / (max - min));
+		IntSlider(int width, String key, int value, int min, int max, IntConsumer onChange) {
+			super(0, 0, width, 20, Component.translatable(key, value), (double) (value - min) / (max - min));
 			this.key = key;
 			this.min = min;
 			this.max = max;

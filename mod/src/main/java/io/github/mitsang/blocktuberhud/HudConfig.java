@@ -14,10 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Config values plus their parsing and validation. No Minecraft imports so it can be unit tested. */
-public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, boolean tracking, String trackingUrl) {
-	public static final int SIZE_MIN = 8, SIZE_MAX = 160, MARGIN_MIN = 0, MARGIN_MAX = 64;
+public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, int facing, boolean tracking, String trackingUrl) {
+	public static final int SIZE_MIN = 8, SIZE_MAX = 160, MARGIN_MIN = 0, MARGIN_MAX = 64, FACING_MIN = -180, FACING_MAX = 180;
 	public static final String DEFAULT_URL = "ws://127.0.0.1:8765/relay";
-	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, true, DEFAULT_URL);
+	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, 0, true, DEFAULT_URL);
 	public static final String DEFAULT_JSON = DEFAULTS.toJson();
 
 	public String toJson() {
@@ -27,6 +27,7 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		o.add("slim", slim == null ? JsonNull.INSTANCE : new com.google.gson.JsonPrimitive(slim));
 		o.addProperty("size", size);
 		o.addProperty("margin", margin);
+		o.addProperty("facing", facing);
 		o.addProperty("tracking", tracking);
 		o.addProperty("trackingUrl", trackingUrl);
 		return new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create().toJson(o) + "\n";
@@ -94,7 +95,8 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 
 		return new Result(new HudConfig(enabled, skinFile, slim,
 			number(o, "size", DEFAULTS.size, SIZE_MIN, SIZE_MAX, warnings),
-			number(o, "margin", DEFAULTS.margin, MARGIN_MIN, MARGIN_MAX, warnings), tracking, url), warnings);
+			number(o, "margin", DEFAULTS.margin, MARGIN_MIN, MARGIN_MAX, warnings),
+			number(o, "facing", DEFAULTS.facing, FACING_MIN, FACING_MAX, warnings), tracking, url), warnings);
 	}
 
 	private static int number(JsonObject o, String key, int def, int min, int max, List<String> warnings) {

@@ -5,6 +5,7 @@
 	"blocktuberhud.settings.show": "顯示人偶",
 	"blocktuberhud.settings.size": "大小：%s",
 	"blocktuberhud.settings.margin": "邊距：%s",
+	"blocktuberhud.settings.facing": "朝向：%s°",
 	"blocktuberhud.settings.skin": "外觀檔案（留空則使用帳號外觀）",
 	"blocktuberhud.settings.skin.hint": "64x64 或 64x32 PNG 的路徑",
 	"blocktuberhud.settings.skin.rejected": "外觀檔案無法使用：%s",

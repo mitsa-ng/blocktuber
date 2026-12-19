@@ -124,6 +124,12 @@ public class ScreenshotTest implements FabricClientGameTest {
 				rigShot(ctx, out, ctrl, "15_legacy_64x32_t_pose", "{\"armL\":{\"z\":1.5708},\"armR\":{\"z\":-1.5708},\"legL\":{\"x\":-0.6}}", 20);
 				setConfig(ctx, cfg, "{\"size\":80," + face + "," + url + "}");
 			}
+			setConfig(ctx, cfg, "{\"size\":80,\"facing\":40," + face + "," + url + "}");
+			rigShot(ctx, out, ctrl, "17_facing_+40", "{\"stop\":true}", 30);
+			rigShot(ctx, out, ctrl, "17b_facing_+40_head_yaw_+0.6_armL", "{\"head\":{\"yaw\":0.6},\"armL\":{\"z\":1.57}}", 15);
+			setConfig(ctx, cfg, "{\"size\":80,\"facing\":-40," + face + "," + url + "}");
+			rigShot(ctx, out, ctrl, "17c_facing_-40", "{\"stop\":true}", 30);
+			setConfig(ctx, cfg, "{\"size\":80," + face + "," + url + "}");
 			rigShot(ctx, out, ctrl, "10_sender_stopped_1s+", "{\"stop\":true}", 40);
 			rigShot(ctx, out, ctrl, "10b_sender_resumed", "{\"head\":{\"yaw\":0.6},\"mouth\":1}", 15);
 
