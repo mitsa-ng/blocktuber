@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "blocktuberhud-gametest",
+	"version": "0.1.0",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": ["io.github.mitsang.blocktuberhud.gametest.ScreenshotTest"]
+	}
+}
