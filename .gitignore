@@ -3,3 +3,7 @@ models/*.task
 models/*.tmp
 .DS_Store
 *.bak-*
+dist/
+www/
+android/
+ios/

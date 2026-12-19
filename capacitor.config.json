@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.mitsang.blocktuber",
+  "appName": "BlockTuber",
+  "webDir": "www",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

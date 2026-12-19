@@ -78,6 +78,7 @@ export function createUI({ settings, stage, poseNames, actions }) {
 
   // ---- control panel
   const gui = new GUI({ title: 'BlockTuber' });
+  if (matchMedia('(max-width: 600px)').matches) gui.close(); // on a phone the open panel would cover the avatar
   gui.domElement.classList.add('ui');
   const folder = (name, open = false) => { const f = gui.addFolder(name); if (!open) f.close(); return f; };
   const button = (f, name, fn) => f.add({ fn }, 'fn').name(name);

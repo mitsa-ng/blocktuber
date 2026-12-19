@@ -31,6 +31,20 @@ Both commands fetch the two MediaPipe models into `models/` if they are missing.
 - Window capture: capture the app window, hide the controls with H, set Background to chroma green, and add a Chroma Key filter.
 - Browser source: while the app runs, add a browser source with the URL from Output > Copy OBS overlay URL (`http://127.0.0.1:8765/?overlay`). The background is transparent. The overlay follows the app's skin, cape, face pixels, name tag, camera and pose in real time.
 
+## Packages
+
+The `build` workflow (Actions tab, Run workflow) builds all four and attaches them to the run. Pushing a tag like `v0.1.0` also publishes them as a release.
+
+| Command | Output | Needs |
+|---|---|---|
+| `npm run dist` | `dist/*.exe` (Windows, portable) or `dist/*.AppImage` (Linux), for the system you run it on | nothing extra |
+| `npm run apk` | `dist/BlockTuber-debug.apk` (debug-signed, installable directly) | Android SDK, JDK 21 or newer |
+| `npm run ipa` | `dist/BlockTuber-unsigned.ipa` | macOS with Xcode |
+
+The IPA is unsigned: iOS will not install it as is. Sign it with your own Apple ID through a sideloading tool, or open `ios/App/App.xcodeproj` in Xcode and run it on your device with your team selected.
+
+The phone apps are the same page in a web view (Capacitor), without the local server. On a phone the OBS overlay is not available, and Record and settings export have nowhere to save a file. The AppImage needs FUSE (`libfuse2`) on recent Ubuntu.
+
 ## Tests
 
     npm test

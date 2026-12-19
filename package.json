@@ -9,7 +9,10 @@
     "start": "node scripts/fetch-models.mjs && electron .",
     "web": "node scripts/fetch-models.mjs && node server.js",
     "models": "node scripts/fetch-models.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "dist": "node scripts/fetch-models.mjs && electron-builder --publish never",
+    "apk": "node scripts/mobile.mjs android && cd android && ./gradlew assembleDebug && mkdir -p ../dist && cp app/build/outputs/apk/debug/app-debug.apk ../dist/BlockTuber-debug.apk",
+    "ipa": "node scripts/mobile.mjs ios && xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO && rm -rf dist/Payload && mkdir -p dist/Payload && cp -R ios/build/Build/Products/Release-iphoneos/App.app dist/Payload/ && cd dist && zip -qr BlockTuber-unsigned.ipa Payload && rm -rf Payload"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",
@@ -18,6 +21,34 @@
     "ws": "^8.23.4"
   },
   "devDependencies": {
-    "electron": "^45.8.2"
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "mitsa-ng",
+  "build": {
+    "appId": "io.github.mitsa-ng.blocktuber",
+    "productName": "BlockTuber",
+    "files": [
+      "electron/**",
+      "src/**",
+      "models/*.task",
+      "server.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Video"
+    },
+    "mac": {
+      "target": "dir"
+    }
   }
 }

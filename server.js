@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { playerSkin, SKIN_ERRORS } from './src/playerskin.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -10,29 +11,6 @@ const MIME = {
   '.png': 'image/png', '.task': 'application/octet-stream',
 };
 const PREFIXES = ['/src/', '/models/', '/node_modules/three/', '/node_modules/@mediapipe/tasks-vision/', '/node_modules/lil-gui/'];
-
-// Mojang's API sends no CORS headers, so the page cannot call it directly.
-async function playerSkin(name, fetch) {
-  const get = (url) => fetch(url, { signal: AbortSignal.timeout(8000) });
-  const profile = await get(`https://api.mojang.com/users/profiles/minecraft/${name}`);
-  if (profile.status === 404 || profile.status === 204) return null;
-  if (!profile.ok) throw new Error(`profile lookup failed: ${profile.status}`);
-  const { id } = await profile.json();
-  if (!/^[0-9a-f]{32}$/.test(id)) throw new Error('unexpected profile id');
-  const session = await get(`https://sessionserver.mojang.com/session/minecraft/profile/${id}`);
-  if (!session.ok) throw new Error(`session lookup failed: ${session.status}`);
-  const prop = (await session.json()).properties?.find((p) => p.name === 'textures');
-  const skin = prop && JSON.parse(Buffer.from(prop.value, 'base64')).textures?.SKIN?.url;
-  if (!skin) return null;
-  const url = new URL(skin);
-  if (url.hostname !== 'textures.minecraft.net') throw new Error('unexpected texture host');
-  url.protocol = 'https:';
-  const png = await get(url);
-  if (!png.ok) throw new Error(`texture download failed: ${png.status}`);
-  const body = Buffer.from(await png.arrayBuffer());
-  if (body.length > 1 << 20) throw new Error('texture too large');
-  return body;
-}
 
 export function createServer({ root, port = 0, host = '127.0.0.1', fetch = globalThis.fetch }) {
   root = path.resolve(root);
@@ -51,10 +29,10 @@ export function createServer({ root, port = 0, host = '127.0.0.1', fetch = globa
     const player = /^\/skin\/([A-Za-z0-9_]{1,16})$/.exec(p);
     if (player) {
       return void playerSkin(player[1], fetch).then((png) => {
-        if (!png) return end(res, 404, `No skin found for the player "${player[1]}". Check the spelling.`);
+        if (!png) return end(res, 404, SKIN_ERRORS.missing(player[1]));
         res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': png.length, 'Cache-Control': 'no-store' });
         res.end(req.method === 'HEAD' ? undefined : png);
-      }, () => end(res, 502, 'Could not reach the skin servers. Check your internet connection and try again.'));
+      }, () => end(res, 502, SKIN_ERRORS.offline));
     }
     if (p === '/') p = '/index.html';
     if (p !== '/index.html' && !PREFIXES.some((x) => p.startsWith(x))) return end(res, 404, 'not found');

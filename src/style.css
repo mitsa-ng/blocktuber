@@ -43,3 +43,10 @@ dialog.faces .row { display: flex; align-items: center; justify-content: space-b
 .cell.on { outline: 2px solid #fff; outline-offset: -3px; }
 .cell span { font-size: 11px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.75); padding: 0 2px; }
 .cell span:empty { display: none; }
+
+/* phones: controls at the bottom, panel and preview clear of the status bar and notch */
+@media (max-width: 600px) {
+  .panel { top: auto; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; }
+  .preview { top: calc(12px + env(safe-area-inset-top)); bottom: auto; width: 110px; }
+  .lil-gui.lil-auto-place { top: env(safe-area-inset-top); right: 0; max-height: calc(100% - env(safe-area-inset-top)); }
+}

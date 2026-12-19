@@ -1,6 +1,9 @@
 import { createStage } from './stage.js';
 import { neutralRig } from './rig.js';
 import { createRelay } from './relay.js';
+import { playerSkin, SKIN_ERRORS } from './playerskin.js';
+
+const native = !!globalThis.Capacitor?.isNativePlatform?.();
 import { DEFAULTS, mergeSettings, loadSettings, saveSettings, exportSettings, importSettings } from './settings.js';
 import { defaultSkin, normalizeSkin } from './skin.js';
 import { solveFace, solvePose, createCalibration, createRigSmoother } from './solver.js';
@@ -142,7 +145,8 @@ async function startStudio() {
   let rawFace = null, arms = null, micOn = false, micLevel = 0, lastSent = 0;
 
   // The relay is created before the UI so sticky messages can go out the moment the socket opens.
-  const relay = createRelay({ onMessage() {}, onOpen: () => { sendSkin(); sendCape(); sendLook(); } });
+  const relay = native ? { send() {} } // the mobile app has no local server to relay through
+    : createRelay({ onMessage() {}, onOpen: () => { sendSkin(); sendCape(); sendLook(); } });
   const sendSkin = () => relay.send({ type: 'skin', sticky: true, data: toB64(stage.skin.data), slim: stage.skin.slim });
   const sendCape = () => relay.send({ type: 'cape', sticky: true, data: cape ? toB64(cape.data) : null });
   const sendLook = () => relay.send({ type: 'look', sticky: true, faces: settings.faces, nametag: settings.nametag, camera: settings.camera });
@@ -152,9 +156,16 @@ async function startStudio() {
     playerSkin: (name) => run(async () => {
       if (!/^[A-Za-z0-9_]{1,16}$/.test(name)) throw new Error('Player names are 1 to 16 letters, digits or underscores.');
       ui.say(`Loading the skin of ${name}...`);
-      const res = await fetch(`/skin/${name}`);
-      if (!res.ok) throw new Error(await res.text());
-      await setSkin(new File([await res.blob()], `${name}.png`, { type: 'image/png' }));
+      let png;
+      if (native) { // no local server in the mobile app; Capacitor's fetch is native, so CORS does not apply
+        png = await playerSkin(name, fetch).catch(() => { throw new Error(SKIN_ERRORS.offline); });
+        if (!png) throw new Error(SKIN_ERRORS.missing(name));
+      } else {
+        const res = await fetch(`/skin/${name}`);
+        if (!res.ok) throw new Error(await res.text());
+        png = await res.blob();
+      }
+      await setSkin(new File([png], `${name}.png`, { type: 'image/png' }));
       ui.say(`Loaded the skin of ${name}.`);
     }), pickCape: (f) => run(() => setCape(f)),
     removeCape() { cape = null; stage.setCape(null); sendCape(); ui.setCapeInfo('none'); },
