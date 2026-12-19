@@ -1,8 +1,8 @@
-export function createRelay({ onMessage }) {
+export function createRelay({ onMessage, onOpen }) {
   let ws = null, closed = false, delay = 500, timer = null;
   const connect = () => {
     ws = new WebSocket(`ws://${location.host}/relay`);
-    ws.onopen = () => { delay = 500; };
+    ws.onopen = () => { delay = 500; onOpen?.(); };
     ws.onmessage = (e) => {
       let msg;
       try { msg = JSON.parse(e.data); } catch { return; }

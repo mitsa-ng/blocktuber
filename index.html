@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; worker-src 'self' blob:">
+<title>BlockTuber</title>
+<script>if (new URLSearchParams(location.search).has('overlay')) document.documentElement.classList.add('overlay');</script>
+<link rel="stylesheet" href="/src/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/",
+    "@mediapipe/tasks-vision": "/node_modules/@mediapipe/tasks-vision/vision_bundle.mjs",
+    "lil-gui": "/node_modules/lil-gui/dist/lil-gui.esm.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Avatar view"></canvas>
+<p id="boot">Loading BlockTuber</p>
+<noscript><p id="boot">BlockTuber needs JavaScript.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+<script>setTimeout(() => { const b = document.getElementById('boot'); if (b && b.isConnected) b.textContent = 'BlockTuber did not start. Open the developer console to see which file failed to load.'; }, 8000);</script>
+</body>
+</html>

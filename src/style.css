@@ -1,0 +1,45 @@
+html, body { margin: 0; height: 100%; background: #101114; color: #ebebeb; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+html.overlay, html.overlay body { background: transparent; }
+html.overlay #boot { display: none; }
+canvas#stage { display: block; width: 100vw; height: 100vh; }
+#boot { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; color: #b8b8b8; }
+
+.hide-ui .ui { display: none !important; }
+button:focus-visible, input:focus-visible, select:focus-visible, .lil-gui button:focus-visible, .lil-gui input:focus-visible {
+  outline: 2px solid #fff; outline-offset: 2px;
+}
+
+.panel { position: fixed; top: 12px; left: 12px; width: 280px; box-sizing: border-box; padding: 12px; background: #1f1f1f; border: 1px solid #3c3c3c; border-radius: 4px; }
+.panel p { margin: 8px 0 0; color: #d0d0d0; }
+.panel .detail { font-size: 12px; color: #b8b8b8; overflow-wrap: anywhere; }
+.panel .detail:empty, .panel .toast:empty { display: none; }
+.error { color: #ff9c92 !important; }
+button { font: inherit; color: #ebebeb; background: #3a3a3a; border: 1px solid #5a5a5a; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+button.primary { color: #fff; background: #2b6cd4; border-color: #2b6cd4; font-weight: 600; }
+.panel button.primary { width: 100%; padding: 8px 12px; }
+.check { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: #d0d0d0; }
+
+.preview { position: fixed; left: 12px; bottom: 12px; width: 200px; border: 1px solid #3c3c3c; border-radius: 4px; overflow: hidden; background: #000; }
+.preview.off { opacity: 0; pointer-events: none; }
+.preview video { display: block; width: 100%; transform: scaleX(-1); }
+
+.lil-gui .note { margin: 6px 8px; font-size: 12px; color: #b8b8b8; }
+.lil-gui .lil-controller.active { background: #2b6cd4; color: #fff; }
+.lil-gui .meter { height: 8px; margin: 6px 8px; background: #3a3a3a; border-radius: 2px; overflow: hidden; }
+.lil-gui .meter .bar { height: 100%; width: 0; background: #7fd18a; }
+
+#drop { position: fixed; inset: 12px; display: grid; place-items: center; text-align: center; font-size: 18px; background: rgba(16, 17, 20, 0.85); border: 2px dashed #ebebeb; border-radius: 4px; pointer-events: none; }
+#drop[hidden], .preview[hidden] { display: none; }
+
+dialog.faces { margin: 12px; width: 340px; padding: 12px; color: #ebebeb; background: #1f1f1f; border: 1px solid #5a5a5a; border-radius: 4px; }
+dialog.faces::backdrop { background: transparent; }
+dialog.faces h2 { margin: 0 0 4px; font-size: 15px; }
+dialog.faces .note { margin: 4px 0 8px; font-size: 12px; color: #b8b8b8; }
+dialog.faces fieldset { margin: 8px 0; border: 1px solid #3c3c3c; border-radius: 4px; }
+dialog.faces fieldset .check { margin: 4px 8px 4px 0; display: inline-flex; }
+dialog.faces .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin: 8px 0; }
+.cell { aspect-ratio: 1; padding: 0; border: 1px solid #000; border-radius: 0; display: grid; place-items: center; }
+.cell.on { outline: 2px solid #fff; outline-offset: -3px; }
+.cell span { font-size: 11px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.75); padding: 0 2px; }
+.cell span:empty { display: none; }
