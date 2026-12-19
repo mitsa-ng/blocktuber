@@ -38,8 +38,8 @@ The `build` workflow (Actions tab, Run workflow) builds all four and attaches th
 | Command | Output | Needs |
 |---|---|---|
 | `npm run dist` | `dist/*.exe` (Windows, portable) or `dist/*.AppImage` (Linux), for the system you run it on | nothing extra |
-| `npm run apk` | `dist/BlockTuber-debug.apk` (debug-signed, installable directly) | Android SDK, JDK 21 or newer |
-| `npm run ipa` | `dist/BlockTuber-unsigned.ipa` | macOS with Xcode |
+| `npm run apk` | `dist/BlockTuber-debug.apk` (debug-signed, installable directly) | Node 24+, Android SDK, JDK 21 or newer |
+| `npm run ipa` | `dist/BlockTuber-unsigned.ipa` | Node 24+, macOS with Xcode |
 
 The IPA is unsigned: iOS will not install it as is. Sign it with your own Apple ID through a sideloading tool, or open `ios/App/App.xcodeproj` in Xcode and run it on your device with your team selected.
 
