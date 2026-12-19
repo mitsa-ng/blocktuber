@@ -10,6 +10,7 @@
 	"entrypoints": {
 		"client": ["io.github.mitsang.blocktuberhud.client.BlockTuberHudClient"]
 	},
+	"mixins": [{ "config": "blocktuberhud.client.mixins.json", "environment": "client" }],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",

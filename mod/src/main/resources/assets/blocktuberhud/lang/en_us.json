@@ -1,0 +1,21 @@
+{
+	"key.blocktuberhud.settings": "Open BlockTuber HUD settings",
+	"key.category.blocktuberhud.main": "BlockTuber HUD",
+	"blocktuberhud.settings.title": "BlockTuber HUD settings",
+	"blocktuberhud.settings.show": "Show figure",
+	"blocktuberhud.settings.size": "Size: %s",
+	"blocktuberhud.settings.margin": "Margin: %s",
+	"blocktuberhud.settings.skin": "Skin file (empty uses your account skin)",
+	"blocktuberhud.settings.skin.hint": "Path to a 64x64 PNG",
+	"blocktuberhud.settings.skin.rejected": "Skin file rejected: %s",
+	"blocktuberhud.settings.save_failed": "Could not save the config: %s",
+	"blocktuberhud.settings.arms": "Arms",
+	"blocktuberhud.settings.arms.auto": "Auto",
+	"blocktuberhud.settings.arms.classic": "Classic",
+	"blocktuberhud.settings.arms.slim": "Slim",
+	"blocktuberhud.settings.tracking": "BlockTuber tracking",
+	"blocktuberhud.msg.account_skin": "BlockTuber HUD: using the account skin",
+	"blocktuberhud.msg.custom_skin": "BlockTuber HUD: using custom skin %s (%s)",
+	"blocktuberhud.msg.skin_rejected": "BlockTuber HUD: skin file rejected (%s), using the account skin",
+	"blocktuberhud.msg.warnings": " (%s config warning(s), see log)"
+}

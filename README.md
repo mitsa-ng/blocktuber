@@ -33,7 +33,7 @@ Both commands fetch the two MediaPipe models into `models/` if they are missing.
 
 ## Packages
 
-The `build` workflow (Actions tab, Run workflow) builds all five and attaches them to the run. Pushing a tag like `v0.1.0` also publishes them as a release.
+The `build` workflow (Actions tab, Run workflow) builds all of them and attaches them to the run. Pushing a tag like `v0.1.0` also publishes them as a release.
 
 | Command | Output | Needs |
 |---|---|---|
@@ -46,6 +46,10 @@ The dmg is not signed with an Apple Developer ID or notarized. The first time, r
 The IPA is unsigned: iOS will not install it as is. Sign it with your own Apple ID through a sideloading tool, or open `ios/App/App.xcodeproj` in Xcode and run it on your device with your team selected.
 
 The phone apps are the same page in a web view (Capacitor), without the local server. On a phone the OBS overlay is not available, and Record and settings export have nowhere to save a file. The AppImage needs FUSE (`libfuse2`) on recent Ubuntu.
+
+## Minecraft mod
+
+`mod/` holds BlockTuber HUD, a Fabric mod for Minecraft 26.3 that draws your character in the bottom-right corner of the game and can follow this app's tracking. See `mod/README.md`.
 
 ## Tests
 
