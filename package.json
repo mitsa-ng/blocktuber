@@ -9,7 +9,7 @@
     "start": "node scripts/fetch-models.mjs && electron .",
     "web": "node scripts/fetch-models.mjs && node server.js",
     "models": "node scripts/fetch-models.mjs",
-    "test": "node --test",
+    "test": "node --test \"test/*.test.js\"",
     "dist": "node scripts/fetch-models.mjs && electron-builder --publish never",
     "apk": "node scripts/mobile.mjs android && cd android && ./gradlew assembleDebug && mkdir -p ../dist && cp app/build/outputs/apk/debug/app-debug.apk ../dist/BlockTuber-debug.apk",
     "ipa": "node scripts/mobile.mjs ios && xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO && rm -rf dist/Payload && mkdir -p dist/Payload && cp -R ios/build/Build/Products/Release-iphoneos/App.app dist/Payload/ && cd dist && zip -qr BlockTuber-unsigned.ipa Payload && rm -rf Payload"
