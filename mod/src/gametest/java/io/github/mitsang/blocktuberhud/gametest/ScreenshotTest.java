@@ -189,7 +189,7 @@ public class ScreenshotTest implements FabricClientGameTest {
 			click(ctx, w -> w.getMessage().getString().startsWith("Size"), 0.9);
 			ctx.waitTicks(5);
 			shot(ctx, out, "12d_settings_changed_live_preview");
-			click(ctx, w -> w.getMessage().getString().startsWith("App tracking"), 0.5);
+			click(ctx, w -> w.getMessage().getString().startsWith("Source"), 0.5); // App -> Off
 			ctx.waitTicks(20);
 			shot(ctx, out, "12e_tracking_off_in_screen");
 			ctx.clickScreenButton("gui.done");

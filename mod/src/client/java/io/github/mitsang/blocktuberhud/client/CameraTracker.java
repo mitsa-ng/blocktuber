@@ -32,7 +32,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Reads the first camera on a daemon thread and runs MediaPipe's face models (the ones the BlockTuber app uses) through
- * OpenCV, producing head, blink, mouth and upper arms like the app: mirrored, head calibrated on the first face, smoothed.
+ * OpenCV, producing head, blink, mouth and upper arms like the app: mirrored and smoothed (the HUD calibrates the head).
  * The pose model's own body detector uses sparse weights OpenCV cannot read, so the body crop starts from the face instead.
  */
 final class CameraTracker {
@@ -45,7 +45,7 @@ final class CameraTracker {
 
 	private Net detector, landmarker, blendshapes, pose;
 	private FaceMath.@Nullable Roi roi, poseRoi;
-	private float @Nullable [] neutral, smoothed;
+	private float @Nullable [] smoothed;
 	private long lastNanos;
 
 	CameraTracker(Consumer<Rig> sink) {
@@ -125,8 +125,6 @@ final class CameraTracker {
 		float[] arms = arms(frame);
 		float[] v = {head[0], head[1], head[2], scores[FaceMath.EYE_BLINK_RIGHT], scores[FaceMath.EYE_BLINK_LEFT], scores[FaceMath.JAW_OPEN],
 			arms[0], arms[1], arms[2], arms[3]};
-		if (neutral == null) neutral = v.clone();
-		for (int i = 0; i < 3; i++) v[i] -= neutral[i];
 		long now = System.nanoTime();
 		float a = smoothed == null ? 1 : (float) (1 - Math.pow(0.5, (now - lastNanos) / 1e9 / HALF_LIFE));
 		if (smoothed == null) smoothed = v;

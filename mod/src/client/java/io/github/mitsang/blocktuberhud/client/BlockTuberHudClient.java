@@ -56,6 +56,8 @@ public class BlockTuberHudClient implements ClientModInitializer {
 	private static @Nullable RelayClient relay;
 	private static @Nullable CameraTracker camera;
 	private static volatile @Nullable Latest latest;
+	private static volatile float[] neutral = new float[3]; // head yaw, pitch, roll that count as straight ahead
+	private static volatile boolean calibrateNext;
 	private static volatile @Nullable FaceConfig faces; // null: detect them from the skin
 	private static final FaceSkin FACE_SKIN = new FaceSkin();
 	private static final FacePatch.Expression EXPRESSION = new FacePatch.Expression();
@@ -63,11 +65,14 @@ public class BlockTuberHudClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, ID, BlockTuberHudClient::draw);
-		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.blocktuberhud.settings", InputConstants.KEY_H,
-			KeyMapping.Category.register(Identifier.fromNamespaceAndPath("blocktuberhud", "main"))));
+		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("blocktuberhud", "main"));
+		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.blocktuberhud.settings", InputConstants.KEY_H, category));
 		// the chat screen closes right after a command runs, so the screen opens from a later tick
+		// unbound by default: C, the app's calibrate key, is the toolbar key in vanilla
+		KeyMapping calibrateKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.blocktuberhud.calibrate", InputConstants.UNKNOWN.getValue(), category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (key.consumeClick()) openRequested = true;
+			while (calibrateKey.consumeClick()) calibrate();
 			if (openRequested && mc.gui.screen() == null && mc.player != null) {
 				openRequested = false;
 				mc.gui.setScreen(new HudSettingsScreen());
@@ -83,7 +88,25 @@ public class BlockTuberHudClient implements ClientModInitializer {
 				.then(ClientCommands.literal("reload").executes(c -> {
 					c.getSource().sendFeedback(reload());
 					return 1;
+				}))
+				.then(ClientCommands.literal("calibrate").executes(c -> {
+					calibrate();
+					c.getSource().sendFeedback(Component.translatable("blocktuberhud.msg.calibrated"));
+					return 1;
 				}))));
+	}
+
+	/** The next rig's head pose becomes straight ahead. */
+	public static void calibrate() {
+		calibrateNext = true;
+	}
+
+	private static void receive(Rig rig) {
+		if (calibrateNext) {
+			calibrateNext = false;
+			neutral = new float[] {rig.headYaw(), rig.headPitch(), rig.headRoll()};
+		}
+		latest = new Latest(rig, System.nanoTime());
 	}
 
 	public static HudConfig config() {
@@ -130,7 +153,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		HudConfig old = config;
 		config = next;
 		if (!next.skinFile().equals(old.skinFile()) || !Objects.equals(next.slim(), old.slim())) loadSkin();
-		if (next.tracking() != old.tracking() || !next.trackingUrl().equals(old.trackingUrl()) || next.camera() != old.camera()) {
+		if (next.source() != old.source() || !next.trackingUrl().equals(old.trackingUrl())) {
 			stopRelay();
 			startRelay();
 		}
@@ -158,20 +181,23 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		}
 	}
 
-	/** Starts the camera when it is on, otherwise the relay; both feed the same rig. */
+	/** Starts the configured source; both feed the same rig. */
 	private static void startRelay() {
-		if (config.camera()) {
-			if (camera == null) camera = new CameraTracker(rig -> latest = new Latest(rig, System.nanoTime()));
+		if (config.source() == HudConfig.Source.CAMERA) {
+			if (camera == null) {
+				calibrateNext = true; // the first face counts as straight ahead
+				camera = new CameraTracker(BlockTuberHudClient::receive);
+			}
 			return;
 		}
-		if (!config.tracking() || relay != null) return;
+		if (config.source() != HudConfig.Source.APP || relay != null) return;
 		String problem = HudConfig.urlError(config.trackingUrl());
 		if (problem != null) {
 			LOG.warn("trackingUrl rejected ({}), tracking stays off", problem);
 			return;
 		}
 		relay = new RelayClient(URI.create(config.trackingUrl()), m -> {
-			if (m instanceof Rig rig) latest = new Latest(rig, System.nanoTime());
+			if (m instanceof Rig rig) receive(rig);
 			else if (m instanceof TrackingMessage.Look look) faces = look.faces();
 		});
 	}
@@ -182,6 +208,8 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		if (camera != null) camera.stop();
 		camera = null;
 		latest = null;
+		neutral = new float[3];
+		calibrateNext = false;
 		faces = null;
 		EXPRESSION.reset();
 		FACE_SKIN.release();
@@ -206,7 +234,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 			living.scale = 1.0F;
 		}
 		Latest l = latest;
-		Rig rig = l != null && System.nanoTime() - l.nanos() < STALE_NANOS ? l.rig() : null;
+		Rig rig = l != null && System.nanoTime() - l.nanos() < STALE_NANOS ? config.shape(l.rig(), neutral) : null;
 		if (rig != null) PoseOverride.set(state, ModelPose.of(rig));
 		if (state instanceof AvatarRenderState avatar) {
 			if (customSkin != null) avatar.skin = customSkin;

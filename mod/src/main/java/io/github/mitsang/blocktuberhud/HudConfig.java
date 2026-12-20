@@ -14,11 +14,32 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Config values plus their parsing and validation. No Minecraft imports so it can be unit tested. */
-public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, int facing, boolean tracking, String trackingUrl, boolean camera, double x, double y) {
+public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, int facing, double x, double y,
+		Source source, String trackingUrl, boolean head, boolean eyes, boolean mouth, boolean arms) {
 	public static final int SIZE_MIN = 8, SIZE_MAX = 160, MARGIN_MIN = 0, MARGIN_MAX = 64, FACING_MIN = -180, FACING_MAX = 180;
 	public static final String DEFAULT_URL = "ws://127.0.0.1:8765/relay";
-	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, 0, true, DEFAULT_URL, false, 1, 1);
+	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, 0, 1, 1, Source.APP, DEFAULT_URL, true, true, true, true);
 	public static final String DEFAULT_JSON = DEFAULTS.toJson();
+
+	/** Where the pose comes from: nowhere, the BlockTuber app over its local relay, or the mod's own camera tracking. */
+	public enum Source {
+		OFF, CAMERA, APP; // this order is the settings button's cycle: from App one click turns tracking off
+
+		public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
+	}
+
+	public HudConfig withEnabled(boolean v) { return new HudConfig(v, skinFile, slim, size, margin, facing, x, y, source, trackingUrl, head, eyes, mouth, arms); }
+	public HudConfig withSkin(String file, Boolean slimArms) { return new HudConfig(enabled, file, slimArms, size, margin, facing, x, y, source, trackingUrl, head, eyes, mouth, arms); }
+	public HudConfig withLayout(int s, int m, int f, double px, double py) { return new HudConfig(enabled, skinFile, slim, s, m, f, px, py, source, trackingUrl, head, eyes, mouth, arms); }
+	public HudConfig withSource(Source v) { return new HudConfig(enabled, skinFile, slim, size, margin, facing, x, y, v, trackingUrl, head, eyes, mouth, arms); }
+	public HudConfig withParts(boolean h, boolean e, boolean m, boolean a) { return new HudConfig(enabled, skinFile, slim, size, margin, facing, x, y, source, trackingUrl, h, e, m, a); }
+
+	/** The rig the figure shows: head minus the calibrated neutral (yaw, pitch, roll), and every part that is switched off at rest. */
+	public TrackingMessage.Rig shape(TrackingMessage.Rig r, float[] neutral) {
+		return new TrackingMessage.Rig(head ? r.headYaw() - neutral[0] : 0, head ? r.headPitch() - neutral[1] : 0, head ? r.headRoll() - neutral[2] : 0,
+			r.bodyYaw(), r.bodyRoll(), arms ? r.armLX() : 0, arms ? r.armLZ() : 0, arms ? r.armRX() : 0, arms ? r.armRZ() : 0, r.legLX(), r.legRX(),
+			eyes ? r.blinkL() : 0, eyes ? r.blinkR() : 0, mouth ? r.mouth() : 0);
+	}
 
 	public String toJson() {
 		JsonObject o = new JsonObject();
@@ -28,11 +49,14 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		o.addProperty("size", size);
 		o.addProperty("margin", margin);
 		o.addProperty("facing", facing);
-		o.addProperty("tracking", tracking);
-		o.addProperty("trackingUrl", trackingUrl);
-		o.addProperty("camera", camera);
 		o.addProperty("x", x);
 		o.addProperty("y", y);
+		o.addProperty("source", source.id());
+		o.addProperty("trackingUrl", trackingUrl);
+		o.addProperty("head", head);
+		o.addProperty("eyes", eyes);
+		o.addProperty("mouth", mouth);
+		o.addProperty("arms", arms);
 		return new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create().toJson(o) + "\n";
 	}
 
@@ -108,32 +132,51 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		if (e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) slim = e.getAsBoolean();
 		else if (e != null && !e.isJsonNull()) warnings.add("slim must be true, false or null, using null");
 
-		boolean tracking = DEFAULTS.tracking;
-		e = o.get("tracking");
-		if (e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) tracking = e.getAsBoolean();
-		else if (e != null) warnings.add("tracking must be true or false, using " + tracking);
+		Source source = source(o, warnings);
 
 		String url = DEFAULTS.trackingUrl;
 		e = o.get("trackingUrl");
 		if (e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) url = e.getAsString().trim();
 		else if (e != null) warnings.add("trackingUrl must be a string, using " + url);
 		String urlError = urlError(url);
-		if (urlError != null && tracking) {
+		if (urlError != null && source == Source.APP) {
 			warnings.add("trackingUrl rejected (" + urlError + "), tracking stays off");
-			tracking = false;
+			source = Source.OFF;
 		}
-
-		boolean camera = DEFAULTS.camera;
-		e = o.get("camera");
-		if (e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) camera = e.getAsBoolean();
-		else if (e != null) warnings.add("camera must be true or false, using " + camera);
 
 		double x = fraction(o, "x", warnings), y = fraction(o, "y", warnings);
 
 		return new Result(new HudConfig(enabled, skinFile, slim,
 			number(o, "size", DEFAULTS.size, SIZE_MIN, SIZE_MAX, warnings),
 			number(o, "margin", DEFAULTS.margin, MARGIN_MIN, MARGIN_MAX, warnings),
-			number(o, "facing", DEFAULTS.facing, FACING_MIN, FACING_MAX, warnings), tracking, url, camera, x, y), warnings);
+			number(o, "facing", DEFAULTS.facing, FACING_MIN, FACING_MAX, warnings), x, y, source, url,
+			bool(o, "head", warnings), bool(o, "eyes", warnings), bool(o, "mouth", warnings), bool(o, "arms", warnings)), warnings);
+	}
+
+	/** "source", or for files from before it the old "camera" and "tracking" switches (camera won over the app). */
+	private static Source source(JsonObject o, List<String> warnings) {
+		JsonElement e = o.get("source");
+		if (e != null) {
+			if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) {
+				for (Source s : Source.values()) if (s.id().equals(e.getAsString().trim())) return s;
+			}
+			warnings.add("source must be \"off\", \"camera\" or \"app\", using app");
+			return Source.APP;
+		}
+		if (bool(o, "camera", false, warnings)) return Source.CAMERA;
+		return bool(o, "tracking", true, warnings) ? Source.APP : Source.OFF;
+	}
+
+	private static boolean bool(JsonObject o, String key, List<String> warnings) {
+		return bool(o, key, true, warnings);
+	}
+
+	private static boolean bool(JsonObject o, String key, boolean def, List<String> warnings) {
+		JsonElement e = o.get(key);
+		if (e == null) return def;
+		if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) return e.getAsBoolean();
+		warnings.add(key + " must be true or false, using " + def);
+		return def;
 	}
 
 	private static double fraction(JsonObject o, String key, List<String> warnings) {

@@ -13,11 +13,11 @@ class TrackingTest {
 		"armL":{"x":-1.2,"z":1.57},"armR":{"x":0.3,"z":-1.0},"legL":{"x":-1.3},"legR":{"x":0.4},"blinkL":1,"blinkR":0.5,"mouth":0.9}}""";
 
 	@Test void configRoundTrip() {
-		HudConfig c = new HudConfig(false, "skins/a b.png", true, 99, 3, -45, false, "ws://localhost:9000/x", true, 0.25, 0);
+		HudConfig c = new HudConfig(false, "skins/a b.png", true, 99, 3, -45, 0.25, 0, HudConfig.Source.CAMERA, "ws://localhost:9000/x", false, true, false, true);
 		HudConfig.Result r = HudConfig.parse(c.toJson());
 		assertEquals(c, r.config());
 		assertTrue(r.warnings().isEmpty());
-		HudConfig d = new HudConfig(true, "", null, 8, 64, 180, true, "ws://[::1]:1/relay", false, 1, 0.5);
+		HudConfig d = new HudConfig(true, "", null, 8, 64, 180, 1, 0.5, HudConfig.Source.OFF, "ws://[::1]:1/relay", true, false, true, false);
 		assertEquals(d, HudConfig.parse(d.toJson()).config());
 		assertTrue(HudConfig.DEFAULTS.toJson().contains("\"slim\": null"));
 	}
@@ -35,9 +35,32 @@ class TrackingTest {
 
 	@Test void badUrlKeepsTrackingOff() {
 		HudConfig.Result r = HudConfig.parse("{\"tracking\":true,\"trackingUrl\":\"ws://example.com/relay\"}");
-		assertFalse(r.config().tracking());
+		assertEquals(HudConfig.Source.OFF, r.config().source());
 		assertEquals(1, r.warnings().size());
-		assertTrue(HudConfig.parse("{}").config().tracking());
+		assertEquals(HudConfig.Source.APP, HudConfig.parse("{}").config().source());
+	}
+
+	@Test void oldSwitchesBecomeTheSource() {
+		assertEquals(HudConfig.Source.CAMERA, HudConfig.parse("{\"tracking\":true,\"camera\":true}").config().source());
+		assertEquals(HudConfig.Source.APP, HudConfig.parse("{\"tracking\":true,\"camera\":false}").config().source());
+		assertEquals(HudConfig.Source.OFF, HudConfig.parse("{\"tracking\":false}").config().source());
+		assertEquals(HudConfig.Source.OFF, HudConfig.parse("{\"source\":\"off\",\"camera\":true}").config().source());
+		HudConfig.Result bad = HudConfig.parse("{\"source\":\"phone\",\"eyes\":\"no\"}");
+		assertEquals(HudConfig.Source.APP, bad.config().source());
+		assertTrue(bad.config().eyes());
+		assertEquals(2, bad.warnings().size());
+	}
+
+	@Test void shapeAppliesCalibrationAndSwitches() {
+		Rig r = (Rig) TrackingMessage.parse(RIG);
+		float[] neutral = {0.1f, 0.2f, -0.1f};
+		Rig all = HudConfig.DEFAULTS.shape(r, neutral);
+		assertEquals(0.5f, all.headYaw(), 1e-6);
+		assertEquals(0.3f, all.headPitch(), 1e-6);
+		assertEquals(-0.1f, all.headRoll(), 1e-6);
+		assertEquals(r.armLZ(), all.armLZ());
+		Rig none = HudConfig.DEFAULTS.withParts(false, false, false, false).shape(r, neutral);
+		assertEquals(new Rig(0, 0, 0, r.bodyYaw(), r.bodyRoll(), 0, 0, 0, 0, r.legLX(), r.legRX(), 0, 0, 0), none);
 	}
 
 	@Test void parsesRig() {

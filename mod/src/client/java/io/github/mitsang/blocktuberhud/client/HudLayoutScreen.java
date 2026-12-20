@@ -102,8 +102,7 @@ public class HudLayoutScreen extends Screen {
 	}
 
 	private void set(int size, int facing, double x, double y) {
-		HudConfig d = draft;
-		draft = new HudConfig(d.enabled(), d.skinFile(), d.slim(), size, d.margin(), facing, d.tracking(), d.trackingUrl(), d.camera(), x, y);
+		draft = draft.withLayout(size, draft.margin(), facing, x, y);
 		BlockTuberHudClient.apply(draft);
 	}
 
