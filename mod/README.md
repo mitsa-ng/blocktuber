@@ -18,7 +18,7 @@ Drop `blocktuberhud-0.1.0.jar` into the `mods/` folder.
 
 Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Facing, Edit position, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim), App tracking and Camera. A camera problem shows on the same red line.
 
-Edit position opens the game view with the figure outlined: drag it with the left mouse button to move it, scroll to make it bigger or smaller, and drag with the right button to turn it. Done goes back to the settings screen (whose Done saves), Cancel or Escape goes back without the changes. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
+Edit position opens the game view with the figure outlined: drag it with the left mouse button to move it (partly past an edge too, for a half-body view), scroll to make it bigger or smaller, and drag with the right button to turn it. Done goes back to the settings screen (whose Done saves), Cancel or Escape goes back without the changes. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
 
 ## Config
 
@@ -36,7 +36,7 @@ Edit position opens the game view with the figure outlined: drag it with the lef
 - `facing`: which way the figure faces, in degrees, -180 to 180. 0 faces you, positive turns it toward the right edge of the screen.
 - `tracking`: `false` never opens a connection. See Tracking.
 - `trackingUrl`: the BlockTuber relay. Only `ws://` with host `127.0.0.1`, `localhost` or `[::1]` is accepted (any path, port optional); anything else logs a warning and tracking stays off.
-- `x`, `y`: where the figure sits, 0 to 1: 0 is the left or top edge, 1 the right or bottom edge (the default, bottom-right corner).
+- `x`, `y`: where the figure sits. 0 is the left or top edge, 1 the right or bottom edge (the default, bottom-right corner). From -0.75 to 0 and from 1 to 1.75 it goes past that edge by that much of its own size, so `"y": 1.5` shows only the upper half; a quarter always stays on screen.
 - `camera`: `true` tracks the webcam inside the game instead of connecting to the app. See Camera.
 
 Out-of-range numbers are clamped. A malformed file is ignored with a warning and never overwritten.

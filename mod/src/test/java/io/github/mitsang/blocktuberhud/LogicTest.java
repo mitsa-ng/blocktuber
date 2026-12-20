@@ -26,9 +26,15 @@ class LogicTest {
 		int[] box = c.box(427, 240);
 		assertEquals(8, box[0]);
 		assertEquals(0.5, c.fraction(box[1], 240, box[3] - box[1]), 0.01);
-		assertEquals(0, c.fraction(-50, 427, 60));
-		assertEquals(1, c.fraction(5000, 427, 60));
-		assertEquals(1, HudConfig.parse("{\"x\":7}").config().x());
+		assertEquals(HudConfig.POS_MIN, c.fraction(-500, 427, 60));
+		assertEquals(HudConfig.POS_MAX, c.fraction(5000, 427, 60));
+		// past the bottom edge: y 1.5 hides the lower half, and dragging there gives 1.5 back
+		HudConfig half = HudConfig.parse("{\"y\":1.5}").config();
+		int[] hb = half.box(427, 240);
+		assertEquals(232 + 93 / 2, hb[3], 1);
+		assertEquals(1.5, half.fraction(hb[1], 240, 93), 0.02);
+		assertEquals(-0.5, c.fraction(8 - 30, 427, 60), 1e-9);
+		assertEquals(HudConfig.POS_MAX, HudConfig.parse("{\"x\":7}").config().x());
 		assertEquals(1, HudConfig.parse("{\"x\":7}").warnings().size());
 	}
 

@@ -36,21 +36,31 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		return new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create().toJson(o) + "\n";
 	}
 
+	/** How far x and y may push the figure past an edge, in figure widths/heights: a quarter of it always stays on screen. */
+	public static final double POS_MIN = -0.75, POS_MAX = 1.75;
+
 	/**
-	 * The figure's box (x0, y0, x1, y1) on a GUI of this size: x and y place it between the left/top (0) and the right/bottom (1)
-	 * edge, keeping the margin.
+	 * The figure's box (x0, y0, x1, y1) on a GUI of this size. From 0 to 1, x and y place it between the left/top and the
+	 * right/bottom edge, keeping the margin; below 0 or above 1 it goes past that edge by that much of its own size (1.5 at
+	 * the bottom shows only the upper half).
 	 */
 	public int[] box(int guiWidth, int guiHeight) {
 		int w = size * 3 / 2, h = size * 7 / 3;
-		int x0 = margin + (int) Math.round(x * Math.max(0, guiWidth - 2 * margin - w));
-		int y0 = margin + (int) Math.round(y * Math.max(0, guiHeight - 2 * margin - h));
+		int x0 = start(x, guiWidth, w), y0 = start(y, guiHeight, h);
 		return new int[] {x0, y0, x0 + w, y0 + h};
 	}
 
-	/** The x or y that puts the box's left/top edge at pos (the inverse of {@link #box}), clamped to 0..1. */
+	private int start(double f, int guiLength, int boxLength) {
+		int room = Math.max(0, guiLength - 2 * margin - boxLength);
+		double past = f < 0 ? f : f > 1 ? f - 1 : 0;
+		return margin + (int) Math.round(Math.max(0, Math.min(1, f)) * room + past * boxLength);
+	}
+
+	/** The x or y that puts the box's left/top edge at pos (the inverse of {@link #box}), clamped to POS_MIN..POS_MAX. */
 	public double fraction(int pos, int guiLength, int boxLength) {
-		int room = guiLength - 2 * margin - boxLength;
-		return room <= 0 ? 0 : Math.max(0, Math.min(1, (double) (pos - margin) / room));
+		int room = Math.max(0, guiLength - 2 * margin - boxLength), d = pos - margin;
+		double f = d < 0 ? (double) d / boxLength : d > room ? 1 + (double) (d - room) / boxLength : (double) d / room;
+		return Math.max(POS_MIN, Math.min(POS_MAX, f));
 	}
 
 	/** Why the URL may not be used, or null when it is a ws:// URL on a loopback literal. */
@@ -130,11 +140,11 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		JsonElement e = o.get(key);
 		if (e == null) return 1;
 		if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber() || !Double.isFinite(e.getAsDouble())) {
-			warnings.add(key + " must be a number from 0 to 1, using 1");
+			warnings.add(key + " must be a number, using 1");
 			return 1;
 		}
-		double v = e.getAsDouble(), c = Math.max(0, Math.min(1, v));
-		if (c != v) warnings.add(key + " clamped to " + c + " (allowed 0 to 1)");
+		double v = e.getAsDouble(), c = Math.max(POS_MIN, Math.min(POS_MAX, v));
+		if (c != v) warnings.add(key + " clamped to " + c + " (allowed " + POS_MIN + " to " + POS_MAX + ")");
 		return c;
 	}
 
