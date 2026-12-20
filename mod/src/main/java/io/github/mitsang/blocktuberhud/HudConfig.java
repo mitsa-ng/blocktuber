@@ -14,10 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Config values plus their parsing and validation. No Minecraft imports so it can be unit tested. */
-public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, int facing, boolean tracking, String trackingUrl) {
+public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, int facing, boolean tracking, String trackingUrl, boolean camera) {
 	public static final int SIZE_MIN = 8, SIZE_MAX = 160, MARGIN_MIN = 0, MARGIN_MAX = 64, FACING_MIN = -180, FACING_MAX = 180;
 	public static final String DEFAULT_URL = "ws://127.0.0.1:8765/relay";
-	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, 0, true, DEFAULT_URL);
+	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, 0, true, DEFAULT_URL, false);
 	public static final String DEFAULT_JSON = DEFAULTS.toJson();
 
 	public String toJson() {
@@ -30,6 +30,7 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		o.addProperty("facing", facing);
 		o.addProperty("tracking", tracking);
 		o.addProperty("trackingUrl", trackingUrl);
+		o.addProperty("camera", camera);
 		return new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create().toJson(o) + "\n";
 	}
 
@@ -93,10 +94,15 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 			tracking = false;
 		}
 
+		boolean camera = DEFAULTS.camera;
+		e = o.get("camera");
+		if (e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) camera = e.getAsBoolean();
+		else if (e != null) warnings.add("camera must be true or false, using " + camera);
+
 		return new Result(new HudConfig(enabled, skinFile, slim,
 			number(o, "size", DEFAULTS.size, SIZE_MIN, SIZE_MAX, warnings),
 			number(o, "margin", DEFAULTS.margin, MARGIN_MIN, MARGIN_MAX, warnings),
-			number(o, "facing", DEFAULTS.facing, FACING_MIN, FACING_MAX, warnings), tracking, url), warnings);
+			number(o, "facing", DEFAULTS.facing, FACING_MIN, FACING_MAX, warnings), tracking, url, camera), warnings);
 	}
 
 	private static int number(JsonObject o, String key, int def, int min, int max, List<String> warnings) {

@@ -22,7 +22,23 @@ loom {
 	}
 }
 
+// Camera tracking: OpenCV through JavaCPP, its classes and the natives for these platforms go inside the mod jar
+def javacppPlatforms = ['macosx-arm64', 'macosx-x86_64', 'windows-x86_64', 'linux-x86_64']
+configurations {
+	camera { transitive = false }
+	implementation.extendsFrom camera
+}
+
 dependencies {
+	camera "org.bytedeco:javacpp:${project.javacpp_version}"
+	camera "org.bytedeco:openblas:${project.openblas_version}"
+	camera "org.bytedeco:opencv:${project.opencv_version}"
+	javacppPlatforms.each { p ->
+		camera "org.bytedeco:javacpp:${project.javacpp_version}:$p"
+		camera "org.bytedeco:openblas:${project.openblas_version}:$p"
+		camera "org.bytedeco:opencv:${project.opencv_version}:$p"
+	}
+
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -81,6 +97,18 @@ jar {
 
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
+	}
+	// only the OpenCV modules CameraTracker loads (core, imgproc, imgcodecs, videoio, dnn) and OpenBLAS without its LAPACK builds
+	def wanted = ~/^(lib)?(jni)?(opencv_(core|imgproc|imgcodecs|videoio|dnn)|cvkernels|javacpp|openblas|openblas_nolapack|gfortran|quadmath|gcc_s)[0-9]*([.][0-9]+)*[.](dylib|so|dll)([.][0-9]+)*$/
+	from({ configurations.camera.collect { zipTree(it) } }) {
+		exclude 'META-INF/**'
+		eachFile { f ->
+			def parts = f.path.split('/')
+			if (parts.length > 3 && parts[0] == 'org' && parts[1] == 'bytedeco' && parts[3] in javacppPlatforms
+				&& !(parts.length == 5 && parts[4] ==~ wanted && parts[4] != 'libgfortran.dylib')) f.exclude()
+		}
+		duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+		includeEmptyDirs = false
 	}
 }
 

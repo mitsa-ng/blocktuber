@@ -3,6 +3,7 @@ package io.github.mitsang.blocktuberhud.client;
 import io.github.mitsang.blocktuberhud.HudConfig;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Objects;
 import java.util.function.IntConsumer;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -37,6 +38,7 @@ public class HudSettingsScreen extends Screen {
 	private boolean done;
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 	private StringWidget error;
+	private String skinError, cameraError;
 
 	public HudSettingsScreen() {
 		super(Component.translatable("blocktuberhud.settings.title"));
@@ -49,27 +51,30 @@ public class HudSettingsScreen extends Screen {
 		layout.addTitleHeader(title, font);
 		LinearLayout body = layout.addToContents(LinearLayout.vertical().spacing(4));
 		body.addChild(CycleButton.onOffBuilder(draft.enabled()).create(0, 0, WIDTH, 20, Component.translatable("blocktuberhud.settings.show"),
-			(b, v) -> change(new HudConfig(v, draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl()))));
+			(b, v) -> change(new HudConfig(v, draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl(), draft.camera()))));
 		// size and margin share a row so the screen still fits the smallest window
 		LinearLayout row = body.addChild(LinearLayout.horizontal().spacing(4));
 		row.addChild(new IntSlider(WIDTH / 2 - 2, "blocktuberhud.settings.size", draft.size(), HudConfig.SIZE_MIN, HudConfig.SIZE_MAX,
-			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), v, draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl()))));
+			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), v, draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl(), draft.camera()))));
 		row.addChild(new IntSlider(WIDTH / 2 - 2, "blocktuberhud.settings.margin", draft.margin(), HudConfig.MARGIN_MIN, HudConfig.MARGIN_MAX,
-			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), v, draft.facing(), draft.tracking(), draft.trackingUrl()))));
+			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), v, draft.facing(), draft.tracking(), draft.trackingUrl(), draft.camera()))));
 		body.addChild(new IntSlider(WIDTH, "blocktuberhud.settings.facing", draft.facing(), HudConfig.FACING_MIN, HudConfig.FACING_MAX,
-			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), v, draft.tracking(), draft.trackingUrl()))));
+			v -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), v, draft.tracking(), draft.trackingUrl(), draft.camera()))));
 		body.addChild(new StringWidget(Component.translatable("blocktuberhud.settings.skin"), font));
 		EditBox skin = body.addChild(new EditBox(font, WIDTH, 20, Component.translatable("blocktuberhud.settings.skin")));
 		skin.setMaxLength(256);
 		skin.setHint(Component.translatable("blocktuberhud.settings.skin.hint"));
 		skin.setValue(draft.skinFile());
-		skin.setResponder(v -> change(new HudConfig(draft.enabled(), v.trim(), draft.slim(), draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl())));
+		skin.setResponder(v -> change(new HudConfig(draft.enabled(), v.trim(), draft.slim(), draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl(), draft.camera())));
 		error = body.addChild(new StringWidget(WIDTH, font.lineHeight + 2, Component.empty(), font).setMaxWidth(WIDTH, StringWidget.TextOverflow.SCROLLING));
 		body.addChild(CycleButton.<Arms>builder(a -> Component.translatable(a.key), Arms.of(draft.slim())).withValues(Arms.values())
 			.create(0, 0, WIDTH, 20, Component.translatable("blocktuberhud.settings.arms"),
-				(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), v.slim, draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl()))));
-		body.addChild(CycleButton.onOffBuilder(draft.tracking()).create(0, 0, WIDTH, 20, Component.translatable("blocktuberhud.settings.tracking"),
-			(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.facing(), v, draft.trackingUrl()))));
+				(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), v.slim, draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl(), draft.camera()))));
+		LinearLayout sources = body.addChild(LinearLayout.horizontal().spacing(4));
+		sources.addChild(CycleButton.onOffBuilder(draft.tracking()).create(0, 0, WIDTH / 2 - 2, 20, Component.translatable("blocktuberhud.settings.tracking"),
+			(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.facing(), v, draft.trackingUrl(), draft.camera()))));
+		sources.addChild(CycleButton.onOffBuilder(draft.camera()).create(0, 0, WIDTH / 2 - 2, 20, Component.translatable("blocktuberhud.settings.camera"),
+			(b, v) -> change(new HudConfig(draft.enabled(), draft.skinFile(), draft.slim(), draft.size(), draft.margin(), draft.facing(), draft.tracking(), draft.trackingUrl(), v))));
 		showError(BlockTuberHudClient.skinError());
 
 		LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -84,14 +89,27 @@ public class HudSettingsScreen extends Screen {
 		layout.arrangeElements();
 	}
 
+	@Override
+	public void tick() {
+		// the camera reports asynchronously (macOS asks for access after the first try)
+		String e = BlockTuberHudClient.cameraError();
+		if (!Objects.equals(e, cameraError)) {
+			cameraError = e;
+			showError(skinError);
+		}
+	}
+
 	private void change(HudConfig next) {
 		draft = next;
 		showError(BlockTuberHudClient.apply(next));
 	}
 
+	/** One line for both problems, so the screen still fits the smallest window; the skin error wins. */
 	private void showError(String message) {
-		error.setMessage(message == null ? Component.empty()
-			: Component.translatable("blocktuberhud.settings.skin.rejected", message).withColor(ERROR_COLOR));
+		skinError = message;
+		error.setMessage(message != null ? Component.translatable("blocktuberhud.settings.skin.rejected", message).withColor(ERROR_COLOR)
+			: cameraError != null ? Component.translatable("blocktuberhud.settings.camera.error", cameraError).withColor(ERROR_COLOR)
+			: Component.empty());
 	}
 
 	private void save() {

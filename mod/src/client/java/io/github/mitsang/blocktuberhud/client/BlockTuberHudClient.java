@@ -54,6 +54,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 	private static boolean loaded;
 	private static boolean openRequested;
 	private static @Nullable RelayClient relay;
+	private static @Nullable CameraTracker camera;
 	private static volatile @Nullable Latest latest;
 	private static volatile @Nullable FaceConfig faces; // null: detect them from the skin
 	private static final FaceSkin FACE_SKIN = new FaceSkin();
@@ -99,6 +100,12 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		return skinError;
 	}
 
+	/** Why camera tracking is not running, or null. */
+	public static @Nullable String cameraError() {
+		CameraTracker c = camera;
+		return c == null ? null : c.error();
+	}
+
 	/** Re-reads the config and skin file and restarts tracking. Must run on the render thread (it creates a GPU texture). */
 	public static Component reload() {
 		loaded = true;
@@ -123,7 +130,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		HudConfig old = config;
 		config = next;
 		if (!next.skinFile().equals(old.skinFile()) || !Objects.equals(next.slim(), old.slim())) loadSkin();
-		if (next.tracking() != old.tracking() || !next.trackingUrl().equals(old.trackingUrl())) {
+		if (next.tracking() != old.tracking() || !next.trackingUrl().equals(old.trackingUrl()) || next.camera() != old.camera()) {
 			stopRelay();
 			startRelay();
 		}
@@ -151,7 +158,12 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		}
 	}
 
+	/** Starts the camera when it is on, otherwise the relay; both feed the same rig. */
 	private static void startRelay() {
+		if (config.camera()) {
+			if (camera == null) camera = new CameraTracker(rig -> latest = new Latest(rig, System.nanoTime()));
+			return;
+		}
 		if (!config.tracking() || relay != null) return;
 		String problem = HudConfig.urlError(config.trackingUrl());
 		if (problem != null) {
@@ -167,6 +179,8 @@ public class BlockTuberHudClient implements ClientModInitializer {
 	private static void stopRelay() {
 		if (relay != null) relay.stop();
 		relay = null;
+		if (camera != null) camera.stop();
+		camera = null;
 		latest = null;
 		faces = null;
 		EXPRESSION.reset();

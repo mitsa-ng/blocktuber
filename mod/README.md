@@ -1,6 +1,6 @@
 # BlockTuber HUD
 
-A client-side Fabric mod that draws your player model in the bottom-right corner of the HUD, the same figure the inventory screen shows (pose, held items, armour), facing you. By default it uses your own skin. You can point it at a custom skin PNG that is used for the HUD figure only; the player in the world keeps the account skin. Optionally the figure follows your pose live from the BlockTuber desktop app (see Tracking).
+A client-side Fabric mod that draws your player model in the bottom-right corner of the HUD, the same figure the inventory screen shows (pose, held items, armour), facing you. By default it uses your own skin. You can point it at a custom skin PNG that is used for the HUD figure only; the player in the world keeps the account skin. Optionally the figure follows your head, eyes and mouth from your webcam (see Camera), or your pose live from the BlockTuber desktop app (see Tracking).
 
 ## Requirements
 
@@ -16,14 +16,14 @@ Drop `blocktuberhud-0.1.0.jar` into the `mods/` folder.
 
 ## Settings screen
 
-Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Facing, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim) and BlockTuber tracking. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
+Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Facing, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim), App tracking and Camera. A camera problem shows on the same red line. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
 
 ## Config
 
 `config/blocktuberhud.json` is created on first run (the settings screen writes it too):
 
 ```json
-{ "enabled": true, "skinFile": "", "slim": null, "size": 40, "margin": 8, "facing": 0, "tracking": true, "trackingUrl": "ws://127.0.0.1:8765/relay" }
+{ "enabled": true, "skinFile": "", "slim": null, "size": 40, "margin": 8, "facing": 0, "tracking": true, "trackingUrl": "ws://127.0.0.1:8765/relay", "camera": false }
 ```
 
 - `enabled`: `false` hides the figure.
@@ -34,6 +34,7 @@ Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under C
 - `facing`: which way the figure faces, in degrees, -180 to 180. 0 faces you, positive turns it toward the right edge of the screen.
 - `tracking`: `false` never opens a connection. See Tracking.
 - `trackingUrl`: the BlockTuber relay. Only `ws://` with host `127.0.0.1`, `localhost` or `[::1]` is accepted (any path, port optional); anything else logs a warning and tracking stays off.
+- `camera`: `true` tracks the webcam inside the game instead of connecting to the app. See Camera.
 
 Out-of-range numbers are clamped. A malformed file is ignored with a warning and never overwritten.
 
@@ -49,6 +50,15 @@ While rig messages from BlockTuber keep arriving (the last one less than 1 secon
 
 Animated: head yaw, pitch and roll; body yaw and roll (the torso, head and arms turn around the hips); both arms (forward/back and sideways); both legs; blinking of each eye and the mouth, painted into a private copy of the skin of the HUD figure (custom skin or account skin) using the face pixels you picked in BlockTuber; if you picked none, the mod finds the eyes and mouth of its own skin (a guess from the colours, with the default pixels as fallback). Not animated: nametag, camera, cape (it does not follow the body tilt), and the skin BlockTuber sends (ignored). Messages are size limited and validated; malformed ones are dropped.
 
+## Camera
+
+With `camera` on, the mod opens the first camera of the computer itself, no BlockTuber app needed. It runs MediaPipe's face models (the same `face_landmarker` files the app uses, inside the jar) through OpenCV on a background thread and drives the head (yaw, pitch, roll), both eyes and the mouth, mirrored like the app. The pose when the camera first sees your face counts as straight ahead; turn the camera off and on again to reset it. Arms, legs and body are not tracked. While the camera is on, the app connection is not opened.
+
+- macOS asks for camera access the first time. The game keeps retrying every 3 seconds, so allowing it is enough. If no request appears, the launcher you start Minecraft from may not be able to ask for the camera; allow it under System Settings > Privacy & Security > Camera, or use the app instead.
+- The camera light stays on while the camera is on, also in menus.
+- OpenCV is included for macOS (Apple silicon and Intel), Windows x64 and Linux x64, which is why the jar is about 100 MB. On other systems the camera reports that OpenCV could not load.
+- Tested on a MacBook Air (Apple silicon) with its built-in camera. Not tested on Windows or Linux, or with the official Minecraft Launcher.
+
 ## Build
 
 Needs JDK 25.
@@ -57,7 +67,7 @@ Needs JDK 25.
 ./gradlew build
 ```
 
-The jar is `build/libs/blocktuberhud-0.1.0.jar`. `./gradlew test` runs the unit tests for the config, skin-file, URL, message-parsing and face-patch logic. `./gradlew runClientGameTest` takes the verification screenshots (not part of the jar).
+The jar is `build/libs/blocktuberhud-0.1.0.jar`. `./gradlew test` runs the unit tests for the config, skin-file, URL, message-parsing, face-patch and camera-math logic. `./gradlew runClientGameTest` takes the verification screenshots (not part of the jar).
 
 ## Limits
 

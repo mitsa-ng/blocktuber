@@ -49,7 +49,7 @@ The phone apps are the same page in a web view (Capacitor), without the local se
 
 ## Minecraft mod
 
-`mod/` holds BlockTuber HUD, a Fabric mod for Minecraft 26.3 that draws your character in the bottom-right corner of the game and can follow this app's tracking. See `mod/README.md`.
+`mod/` holds BlockTuber HUD, a Fabric mod for Minecraft 26.3 that draws your character in the bottom-right corner of the game and can follow this app's tracking, or track your webcam by itself. See `mod/README.md`.
 
 ## Tests
 
