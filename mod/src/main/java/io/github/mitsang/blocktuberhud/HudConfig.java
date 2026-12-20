@@ -14,10 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Config values plus their parsing and validation. No Minecraft imports so it can be unit tested. */
-public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, int facing, boolean tracking, String trackingUrl, boolean camera) {
+public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size, int margin, int facing, boolean tracking, String trackingUrl, boolean camera, double x, double y) {
 	public static final int SIZE_MIN = 8, SIZE_MAX = 160, MARGIN_MIN = 0, MARGIN_MAX = 64, FACING_MIN = -180, FACING_MAX = 180;
 	public static final String DEFAULT_URL = "ws://127.0.0.1:8765/relay";
-	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, 0, true, DEFAULT_URL, false);
+	public static final HudConfig DEFAULTS = new HudConfig(true, "", null, 40, 8, 0, true, DEFAULT_URL, false, 1, 1);
 	public static final String DEFAULT_JSON = DEFAULTS.toJson();
 
 	public String toJson() {
@@ -31,7 +31,26 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		o.addProperty("tracking", tracking);
 		o.addProperty("trackingUrl", trackingUrl);
 		o.addProperty("camera", camera);
+		o.addProperty("x", x);
+		o.addProperty("y", y);
 		return new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create().toJson(o) + "\n";
+	}
+
+	/**
+	 * The figure's box (x0, y0, x1, y1) on a GUI of this size: x and y place it between the left/top (0) and the right/bottom (1)
+	 * edge, keeping the margin.
+	 */
+	public int[] box(int guiWidth, int guiHeight) {
+		int w = size * 3 / 2, h = size * 7 / 3;
+		int x0 = margin + (int) Math.round(x * Math.max(0, guiWidth - 2 * margin - w));
+		int y0 = margin + (int) Math.round(y * Math.max(0, guiHeight - 2 * margin - h));
+		return new int[] {x0, y0, x0 + w, y0 + h};
+	}
+
+	/** The x or y that puts the box's left/top edge at pos (the inverse of {@link #box}), clamped to 0..1. */
+	public double fraction(int pos, int guiLength, int boxLength) {
+		int room = guiLength - 2 * margin - boxLength;
+		return room <= 0 ? 0 : Math.max(0, Math.min(1, (double) (pos - margin) / room));
 	}
 
 	/** Why the URL may not be used, or null when it is a ws:// URL on a loopback literal. */
@@ -99,10 +118,24 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 		if (e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) camera = e.getAsBoolean();
 		else if (e != null) warnings.add("camera must be true or false, using " + camera);
 
+		double x = fraction(o, "x", warnings), y = fraction(o, "y", warnings);
+
 		return new Result(new HudConfig(enabled, skinFile, slim,
 			number(o, "size", DEFAULTS.size, SIZE_MIN, SIZE_MAX, warnings),
 			number(o, "margin", DEFAULTS.margin, MARGIN_MIN, MARGIN_MAX, warnings),
-			number(o, "facing", DEFAULTS.facing, FACING_MIN, FACING_MAX, warnings), tracking, url, camera), warnings);
+			number(o, "facing", DEFAULTS.facing, FACING_MIN, FACING_MAX, warnings), tracking, url, camera, x, y), warnings);
+	}
+
+	private static double fraction(JsonObject o, String key, List<String> warnings) {
+		JsonElement e = o.get(key);
+		if (e == null) return 1;
+		if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber() || !Double.isFinite(e.getAsDouble())) {
+			warnings.add(key + " must be a number from 0 to 1, using 1");
+			return 1;
+		}
+		double v = e.getAsDouble(), c = Math.max(0, Math.min(1, v));
+		if (c != v) warnings.add(key + " clamped to " + c + " (allowed 0 to 1)");
+		return c;
 	}
 
 	private static int number(JsonObject o, String key, int def, int min, int max, List<String> warnings) {

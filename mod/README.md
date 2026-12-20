@@ -1,6 +1,6 @@
 # BlockTuber HUD
 
-A client-side Fabric mod that draws your player model in the bottom-right corner of the HUD, the same figure the inventory screen shows (pose, held items, armour), facing you. By default it uses your own skin. You can point it at a custom skin PNG that is used for the HUD figure only; the player in the world keeps the account skin. Optionally the figure follows your head, eyes and mouth from your webcam (see Camera), or your pose live from the BlockTuber desktop app (see Tracking).
+A client-side Fabric mod that draws your player model on the HUD (bottom-right by default, anywhere you drag it), the same figure the inventory screen shows (pose, held items, armour), facing you. By default it uses your own skin. You can point it at a custom skin PNG that is used for the HUD figure only; the player in the world keeps the account skin. Optionally the figure follows your head, eyes and mouth from your webcam (see Camera), or your pose live from the BlockTuber desktop app (see Tracking).
 
 ## Requirements
 
@@ -16,24 +16,27 @@ Drop `blocktuberhud-0.1.0.jar` into the `mods/` folder.
 
 ## Settings screen
 
-Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Facing, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim), App tracking and Camera. A camera problem shows on the same red line. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
+Run `/blocktuberhud`, or press H (the key "Open BlockTuber HUD settings" under Controls, category "BlockTuber HUD"). The screen has Show figure, Size, Margin, Facing, Edit position, Skin file (empty uses the account skin; if the file is rejected the reason shows in red under the box), Arms (Auto, Classic, Slim), App tracking and Camera. A camera problem shows on the same red line.
+
+Edit position opens the game view with the figure outlined: drag it with the left mouse button to move it, scroll to make it bigger or smaller, and drag with the right button to turn it. Done goes back to the settings screen (whose Done saves), Cancel or Escape goes back without the changes. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
 
 ## Config
 
 `config/blocktuberhud.json` is created on first run (the settings screen writes it too):
 
 ```json
-{ "enabled": true, "skinFile": "", "slim": null, "size": 40, "margin": 8, "facing": 0, "tracking": true, "trackingUrl": "ws://127.0.0.1:8765/relay", "camera": false }
+{ "enabled": true, "skinFile": "", "slim": null, "size": 40, "margin": 8, "facing": 0, "tracking": true, "trackingUrl": "ws://127.0.0.1:8765/relay", "camera": false, "x": 1.0, "y": 1.0 }
 ```
 
 - `enabled`: `false` hides the figure.
 - `skinFile`: empty uses the account skin. Otherwise a path to a PNG, absolute or relative to the `config/` folder. It must be a regular file of at most 1 MiB, a PNG, 64x64 or legacy 64x32 (converted the way the game does it). If it is rejected, a warning is logged and the account skin is used.
 - `slim`: `null` auto-detects for a custom file (pixel (54,20) fully transparent means slim) and uses the account's own model for the account skin. `true` or `false` forces the arm width.
 - `size`: figure scale, 8 to 160 (the inventory figure uses 30).
-- `margin`: gap to the screen edges in GUI pixels, 0 to 64.
+- `margin`: smallest gap to the screen edges in GUI pixels, 0 to 64.
 - `facing`: which way the figure faces, in degrees, -180 to 180. 0 faces you, positive turns it toward the right edge of the screen.
 - `tracking`: `false` never opens a connection. See Tracking.
 - `trackingUrl`: the BlockTuber relay. Only `ws://` with host `127.0.0.1`, `localhost` or `[::1]` is accepted (any path, port optional); anything else logs a warning and tracking stays off.
+- `x`, `y`: where the figure sits, 0 to 1: 0 is the left or top edge, 1 the right or bottom edge (the default, bottom-right corner).
 - `camera`: `true` tracks the webcam inside the game instead of connecting to the app. See Camera.
 
 Out-of-range numbers are clamped. A malformed file is ignored with a warning and never overwritten.

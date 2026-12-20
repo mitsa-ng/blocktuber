@@ -215,10 +215,9 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		}
 
 		int size = config.size();
-		int x1 = graphics.guiWidth() - config.margin();
-		int y1 = graphics.guiHeight() - config.margin();
+		int[] box = config.box(graphics.guiWidth(), graphics.guiHeight());
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
 		Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
-		graphics.entity(state, size, translation, rotation, new Quaternionf(), x1 - size * 3 / 2, y1 - size * 7 / 3, x1, y1);
+		graphics.entity(state, size, translation, rotation, new Quaternionf(), box[0], box[1], box[2], box[3]);
 	}
 }

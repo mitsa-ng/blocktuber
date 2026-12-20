@@ -13,11 +13,11 @@ class TrackingTest {
 		"armL":{"x":-1.2,"z":1.57},"armR":{"x":0.3,"z":-1.0},"legL":{"x":-1.3},"legR":{"x":0.4},"blinkL":1,"blinkR":0.5,"mouth":0.9}}""";
 
 	@Test void configRoundTrip() {
-		HudConfig c = new HudConfig(false, "skins/a b.png", true, 99, 3, -45, false, "ws://localhost:9000/x", true);
+		HudConfig c = new HudConfig(false, "skins/a b.png", true, 99, 3, -45, false, "ws://localhost:9000/x", true, 0.25, 0);
 		HudConfig.Result r = HudConfig.parse(c.toJson());
 		assertEquals(c, r.config());
 		assertTrue(r.warnings().isEmpty());
-		HudConfig d = new HudConfig(true, "", null, 8, 64, 180, true, "ws://[::1]:1/relay", false);
+		HudConfig d = new HudConfig(true, "", null, 8, 64, 180, true, "ws://[::1]:1/relay", false, 1, 0.5);
 		assertEquals(d, HudConfig.parse(d.toJson()).config());
 		assertTrue(HudConfig.DEFAULTS.toJson().contains("\"slim\": null"));
 	}

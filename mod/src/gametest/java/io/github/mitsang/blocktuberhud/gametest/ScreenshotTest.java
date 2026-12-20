@@ -219,6 +219,46 @@ public class ScreenshotTest implements FabricClientGameTest {
 			shot(ctx, out, "12i_after_escape");
 			saveText(out, "12_config_after_escape.json", cfg);
 
+			// layout editor: drag the figure, scroll it bigger, right-drag to turn it; Done there, then Done in settings saves
+			ctx.runOnClient(mc -> mc.player.connection.sendCommand("blocktuberhud"));
+			waitForSettings(ctx);
+			click(ctx, w -> w.getMessage().getString().startsWith("Edit position"), 0.5);
+			ctx.waitFor(mc -> mc.gui.screen() != null && mc.gui.screen().getClass().getSimpleName().equals("HudLayoutScreen"), 100);
+			ctx.waitTicks(5);
+			shot(ctx, out, "18a_layout_editor");
+			double[] centre = ctx.computeOnClient(mc -> {
+				double s = (double) mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth();
+				int[] b = io.github.mitsang.blocktuberhud.client.BlockTuberHudClient.config().box(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+				return new double[] {(b[0] + b[2]) / 2.0 * s, (b[1] + b[3]) / 2.0 * s, mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight()};
+			});
+			ctx.getInput().setCursorPos(centre[0], centre[1]);
+			ctx.waitTick();
+			mouse(ctx, InputConstants.MOUSE_BUTTON_LEFT, 1);
+			for (int i = 1; i <= 10; i++) {
+				ctx.getInput().setCursorPos(centre[0] - (centre[0] - centre[2] * 0.3) * i / 10, centre[1] - (centre[1] - centre[3] * 0.45) * i / 10);
+				ctx.waitTick();
+			}
+			mouse(ctx, InputConstants.MOUSE_BUTTON_LEFT, 0);
+			ctx.runOnClient(mc -> mc.mouseHandler.onScroll(mc.getWindow().handle(), 0, 3));
+			ctx.waitTick();
+			mouse(ctx, InputConstants.MOUSE_BUTTON_RIGHT, 1);
+			for (int i = 1; i <= 5; i++) {
+				ctx.getInput().moveCursor(8, 0);
+				ctx.waitTick();
+			}
+			mouse(ctx, InputConstants.MOUSE_BUTTON_RIGHT, 0);
+			ctx.waitTicks(5);
+			shot(ctx, out, "18b_layout_moved_bigger_turned");
+			ctx.clickScreenButton("gui.done");
+			waitForSettings(ctx);
+			ctx.waitTicks(5);
+			shot(ctx, out, "18c_settings_after_layout_done");
+			ctx.clickScreenButton("gui.done");
+			ctx.waitFor(mc -> mc.gui.screen() == null, 100);
+			ctx.waitTicks(5);
+			shot(ctx, out, "18d_saved_layout");
+			saveText(out, "18_config_after_layout.json", cfg);
+
 			ctx.getInput().pressKey(InputConstants.KEY_H);
 			waitForSettings(ctx);
 			ctx.waitTicks(10);
@@ -255,6 +295,13 @@ public class ScreenshotTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.mouseHandler.onButton(mc.getWindow().handle(), left, 1));
 		ctx.waitTick();
 		ctx.runOnClient(mc -> mc.mouseHandler.onButton(mc.getWindow().handle(), left, 0));
+		ctx.waitTick();
+	}
+
+	/** Presses (1) or releases (0) a mouse button where the cursor is, delivered like GLFW would. */
+	private static void mouse(ClientGameTestContext ctx, int button, int action) {
+		var info = new net.minecraft.client.input.MouseButtonInfo(button, 0);
+		ctx.runOnClient(mc -> mc.mouseHandler.onButton(mc.getWindow().handle(), info, action));
 		ctx.waitTick();
 	}
 

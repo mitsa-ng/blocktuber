@@ -19,6 +19,19 @@ class LogicTest {
 		assertTrue(r.warnings().isEmpty());
 	}
 
+	@Test void boxPlacement() {
+		// defaults keep the old bottom-right placement: size 40 is a 60 x 93 box, 8 from the edges
+		assertArrayEquals(new int[] {359, 139, 419, 232}, HudConfig.DEFAULTS.box(427, 240));
+		HudConfig c = HudConfig.parse("{\"x\":0,\"y\":0.5}").config();
+		int[] box = c.box(427, 240);
+		assertEquals(8, box[0]);
+		assertEquals(0.5, c.fraction(box[1], 240, box[3] - box[1]), 0.01);
+		assertEquals(0, c.fraction(-50, 427, 60));
+		assertEquals(1, c.fraction(5000, 427, 60));
+		assertEquals(1, HudConfig.parse("{\"x\":7}").config().x());
+		assertEquals(1, HudConfig.parse("{\"x\":7}").warnings().size());
+	}
+
 	@Test void clampsAndRejectsWrongTypes() {
 		HudConfig.Result r = HudConfig.parse("{\"size\":9999,\"margin\":-5,\"facing\":-999,\"enabled\":\"yes\",\"slim\":true}");
 		assertEquals(160, r.config().size());

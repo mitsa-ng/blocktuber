@@ -6,6 +6,7 @@
 	"blocktuberhud.settings.size": "Size: %s",
 	"blocktuberhud.settings.margin": "Margin: %s",
 	"blocktuberhud.settings.facing": "Facing: %s°",
+	"blocktuberhud.settings.layout": "Edit position…",
 	"blocktuberhud.settings.skin": "Skin file (empty uses your account skin)",
 	"blocktuberhud.settings.skin.hint": "Path to a 64x64 or 64x32 PNG",
 	"blocktuberhud.settings.skin.rejected": "Skin file rejected: %s",
@@ -20,5 +21,8 @@
 	"blocktuberhud.msg.account_skin": "BlockTuber HUD: using the account skin",
 	"blocktuberhud.msg.custom_skin": "BlockTuber HUD: using custom skin %s (%s)",
 	"blocktuberhud.msg.skin_rejected": "BlockTuber HUD: skin file rejected (%s), using the account skin",
-	"blocktuberhud.msg.warnings": " (%s config warning(s), see log)"
+	"blocktuberhud.msg.warnings": " (%s config warning(s), see log)",
+	"blocktuberhud.layout.title": "Place the figure",
+	"blocktuberhud.layout.hint": "Drag to move · Scroll to resize · Right-drag to turn",
+	"blocktuberhud.layout.values": "Size %s · Facing %s°"
 }
