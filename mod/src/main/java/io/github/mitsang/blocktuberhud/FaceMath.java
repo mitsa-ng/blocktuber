@@ -1,6 +1,6 @@
 package io.github.mitsang.blocktuberhud;
 
-/** The MediaPipe face landmarker steps that are plain arithmetic (no OpenCV), so they can be unit tested. Coordinates are image pixels. */
+/** The MediaPipe face and pose landmarker steps that are plain arithmetic (no OpenCV), so they can be unit tested. Coordinates are image pixels. */
 public final class FaceMath {
 	/** Landmarks the blendshape model reads, from MediaPipe's face_blendshapes_graph.cc. */
 	public static final int[] BLEND_SUBSET = {
@@ -81,6 +81,45 @@ public final class FaceMath {
 		double s = mirror ? -1 : 1;
 		// R columns are ex, ey, ez: r02 = ez.x, r10 = ex.y, r11 = ey.y, r12 = ez.y, r22 = ez.z
 		return new float[] {(float) Math.atan2(s * ez[0], ez[2]), (float) Math.atan2(-ez[1], Math.hypot(ez[0], ez[2])), (float) Math.atan2(s * ex[1], ey[1])};
+	}
+
+	/** The pose model's crop guessed from the face: hips about 3.5 face heights below it, a crop of 11 (a full body at 1.25x). */
+	public static Roi bodyFromFace(Roi face) {
+		double h = face.size() / 1.5, c = Math.cos(face.rotation()), s = Math.sin(face.rotation());
+		return new Roi(face.cx() - s * 3.5 * h, face.cy() + c * 3.5 * h, 11 * h, face.rotation());
+	}
+
+	/**
+	 * The next crop from the pose model's 39 landmarks (x, y, z, visibility, presence in crop pixels), like MediaPipe's tracking:
+	 * centred on the hips (33), twice the hips to scale point (34) distance at 1.25x, upright along them. m is the crop's toImage.
+	 */
+	public static Roi bodyFromPose(float[] lm, double[] m) {
+		double ax = m[0] * lm[33 * 5] + m[1] * lm[33 * 5 + 1] + m[2], ay = m[3] * lm[33 * 5] + m[4] * lm[33 * 5 + 1] + m[5];
+		double bx = m[0] * lm[34 * 5] + m[1] * lm[34 * 5 + 1] + m[2], by = m[3] * lm[34 * 5] + m[4] * lm[34 * 5 + 1] + m[5];
+		return new Roi(ax, ay, 2 * Math.hypot(bx - ax, by - ay) * 1.25, Math.PI / 2 - Math.atan2(-(by - ay), bx - ax));
+	}
+
+	/**
+	 * Upper arm angles (armL x, z, armR x, z; 0 for an arm under 0.5 visibility) the way BlockTuber's solvePose reads the world
+	 * landmarks (39 x 3, metres), after turning them back by the crop rotation as MediaPipe does.
+	 */
+	public static float[] arms(float[] lm, float[] world, double rotation, boolean mirror) {
+		// landmark 11/13 = person's left shoulder/elbow; mirrored, the person's right arm drives armL
+		int[] left = mirror ? new int[] {12, 14} : new int[] {11, 13}, right = mirror ? new int[] {11, 13} : new int[] {12, 14};
+		float[] out = new float[4];
+		arm(lm, world, rotation, mirror, left, out, 0);
+		arm(lm, world, rotation, mirror, right, out, 2);
+		return out;
+	}
+
+	private static void arm(float[] lm, float[] w, double rot, boolean mirror, int[] j, float[] out, int at) {
+		for (int i : j) if (lm[i * 5 + 3] < 0) return; // visibility logit, sigmoid < 0.5
+		double c = Math.cos(rot), s = Math.sin(rot);
+		double dx = w[j[1] * 3] - w[j[0] * 3], dy = w[j[1] * 3 + 1] - w[j[0] * 3 + 1], dz = w[j[1] * 3 + 2] - w[j[0] * 3 + 2];
+		double vx = (mirror ? -1 : 1) * (c * dx - s * dy), vy = -(s * dx + c * dy), vz = -dz;
+		if (vx == 0 && vy == 0 && vz == 0) return;
+		out[at] = (float) Math.atan2(-vz, -vy);
+		out[at + 1] = (float) Math.atan2(vx, Math.hypot(vy, vz));
 	}
 
 	private static double[] sub(float[] p, int a, int b) {

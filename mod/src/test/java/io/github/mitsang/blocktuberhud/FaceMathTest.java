@@ -47,4 +47,18 @@ class FaceMathTest {
 		assertEquals(r.cx(), m[0] * 128 + m[1] * 128 + m[2], 1e-6);
 		assertEquals(r.cy(), m[3] * 128 + m[4] * 128 + m[5], 1e-6);
 	}
+
+	@Test void armsFromWorldLandmarks() {
+		float[] lm = new float[39 * 5], world = new float[39 * 3];
+		for (int i = 0; i < 39; i++) lm[i * 5 + 3] = 5; // visible
+		world[14 * 3 + 1] = 0.3f; // person's right elbow straight below the shoulder (y is down)
+		world[13 * 3] = 0.3f; // person's left elbow out to the image right
+		float[] a = FaceMath.arms(lm, world, 0, true);
+		assertEquals(0, a[0], 1e-6); // mirrored: the right arm drives armL, hanging
+		assertEquals(0, a[1], 1e-6);
+		assertEquals(-90, Math.toDegrees(a[3]), 1e-3); // armR raised sideways
+		assertEquals(90, Math.toDegrees(FaceMath.arms(lm, world, 0, false)[1]), 1e-3); // unmirrored the left arm is armL
+		lm[13 * 5 + 3] = -5; // left elbow hidden: that arm stays neutral
+		assertEquals(0, FaceMath.arms(lm, world, 0, true)[3]);
+	}
 }
