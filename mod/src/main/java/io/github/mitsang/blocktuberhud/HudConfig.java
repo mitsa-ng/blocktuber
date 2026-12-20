@@ -83,7 +83,7 @@ public record HudConfig(boolean enabled, String skinFile, Boolean slim, int size
 	/** The x or y that puts the box's left/top edge at pos (the inverse of {@link #box}), clamped to POS_MIN..POS_MAX. */
 	public double fraction(int pos, int guiLength, int boxLength) {
 		int room = Math.max(0, guiLength - 2 * margin - boxLength), d = pos - margin;
-		double f = d < 0 ? (double) d / boxLength : d > room ? 1 + (double) (d - room) / boxLength : (double) d / room;
+		double f = d < 0 ? (double) d / boxLength : d >= room ? 1 + (double) (d - room) / boxLength : (double) d / room;
 		return Math.max(POS_MIN, Math.min(POS_MAX, f));
 	}
 

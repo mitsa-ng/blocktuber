@@ -58,6 +58,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 	private static volatile @Nullable Latest latest;
 	private static volatile float[] neutral = new float[3]; // head yaw, pitch, roll that count as straight ahead
 	private static volatile boolean calibrateNext;
+	private static volatile int generation; // bumped on every stop, so a stopped source's last messages are dropped
 	private static volatile @Nullable FaceConfig faces; // null: detect them from the skin
 	private static final FaceSkin FACE_SKIN = new FaceSkin();
 	private static final FacePatch.Expression EXPRESSION = new FacePatch.Expression();
@@ -101,7 +102,8 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		calibrateNext = true;
 	}
 
-	private static void receive(Rig rig) {
+	private static void receive(Rig rig, int gen) {
+		if (gen != generation) return;
 		if (calibrateNext) {
 			calibrateNext = false;
 			neutral = new float[] {rig.headYaw(), rig.headPitch(), rig.headRoll()};
@@ -186,7 +188,8 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		if (config.source() == HudConfig.Source.CAMERA) {
 			if (camera == null) {
 				calibrateNext = true; // the first face counts as straight ahead
-				camera = new CameraTracker(BlockTuberHudClient::receive);
+				int gen = generation;
+				camera = new CameraTracker(rig -> receive(rig, gen));
 			}
 			return;
 		}
@@ -196,13 +199,15 @@ public class BlockTuberHudClient implements ClientModInitializer {
 			LOG.warn("trackingUrl rejected ({}), tracking stays off", problem);
 			return;
 		}
+		int gen = generation;
 		relay = new RelayClient(URI.create(config.trackingUrl()), m -> {
-			if (m instanceof Rig rig) receive(rig);
-			else if (m instanceof TrackingMessage.Look look) faces = look.faces();
+			if (m instanceof Rig rig) receive(rig, gen);
+			else if (m instanceof TrackingMessage.Look look && gen == generation) faces = look.faces();
 		});
 	}
 
 	private static void stopRelay() {
+		generation++;
 		if (relay != null) relay.stop();
 		relay = null;
 		if (camera != null) camera.stop();

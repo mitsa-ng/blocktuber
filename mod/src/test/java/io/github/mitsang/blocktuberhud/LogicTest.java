@@ -34,6 +34,7 @@ class LogicTest {
 		assertEquals(232 + 93 / 2, hb[3], 1);
 		assertEquals(1.5, half.fraction(hb[1], 240, 93), 0.02);
 		assertEquals(-0.5, c.fraction(8 - 30, 427, 60), 1e-9);
+		assertEquals(1, c.fraction(8, 56, 40)); // no room to move: was 0/0
 		assertEquals(HudConfig.POS_MAX, HudConfig.parse("{\"x\":7}").config().x());
 		assertEquals(1, HudConfig.parse("{\"x\":7}").warnings().size());
 	}

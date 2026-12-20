@@ -185,7 +185,7 @@ public class ScreenshotTest implements FabricClientGameTest {
 			click(ctx, w -> w instanceof EditBox, 0.5);
 			ctx.getInput().typeChars(skins.resolve("face_skin.png").toString());
 			ctx.waitTicks(5);
-			click(ctx, w -> w.getMessage().getString().startsWith("Arms"), 0.5);
+			click(ctx, w -> w.getMessage().getString().startsWith("Arm width"), 0.5);
 			click(ctx, w -> w.getMessage().getString().startsWith("Size"), 0.9);
 			ctx.waitTicks(5);
 			shot(ctx, out, "12d_settings_changed_live_preview");
