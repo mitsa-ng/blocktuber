@@ -24,7 +24,7 @@ Source says where the figure's movement comes from:
 - Camera: the mod tracks your webcam itself (see Camera). Nothing else needs to run.
 - App: the BlockTuber desktop app tracks the webcam and sends the result (see Tracking). Use it for what only the app has: its poses (keys 1 to 9), the microphone driving the mouth, and the face pixels you picked there.
 
-Calibrate (also `/blocktuberhud calibrate`, or the "Calibrate BlockTuber head" key, unbound by default under Controls) makes the head pose of the next tracked frame count as straight ahead. Switching to Camera calibrates on the first face by itself.
+Calibrate (also `/blocktuberhud calibrate`, or the "Calibrate BlockTuber head" key, unbound by default under Controls) makes the head pose of the next tracked frame count as straight ahead. Switching to Camera calibrates on the first face by itself. Cancel in the settings screen also undoes a calibration made there. With Source Off there is nothing to calibrate, so the button is greyed out.
 
 Edit position opens the game view with the figure outlined: drag it with the left mouse button to move it (partly past an edge too, for a half-body view), scroll to make it bigger or smaller, and drag with the right button to turn it. Done goes back to the settings screen (whose Done saves), Cancel or Escape goes back without the changes. The HUD figure previews every change live. Done saves `config/blocktuberhud.json`; Cancel and Escape restore what you had before. English and Traditional Chinese are included.
 

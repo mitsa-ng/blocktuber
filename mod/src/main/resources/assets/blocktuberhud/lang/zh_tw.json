@@ -37,5 +37,6 @@
 	"blocktuberhud.settings.part.eyes": "眼睛",
 	"blocktuberhud.settings.part.mouth": "嘴巴",
 	"blocktuberhud.settings.part.arms": "手臂",
+	"blocktuberhud.msg.calibrate_off": "BlockTuber HUD：來源是關閉，沒有東西可校準",
 	"blocktuberhud.msg.calibrated": "BlockTuber HUD：會用下一個追蹤畫面校準"
 }

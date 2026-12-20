@@ -73,7 +73,7 @@ public class BlockTuberHudClient implements ClientModInitializer {
 		KeyMapping calibrateKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.blocktuberhud.calibrate", InputConstants.UNKNOWN.getValue(), category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (key.consumeClick()) openRequested = true;
-			while (calibrateKey.consumeClick()) calibrate();
+			while (calibrateKey.consumeClick()) if (mc.player != null) mc.player.sendOverlayMessage(calibrate());
 			if (openRequested && mc.gui.screen() == null && mc.player != null) {
 				openRequested = false;
 				mc.gui.setScreen(new HudSettingsScreen());
@@ -91,15 +91,34 @@ public class BlockTuberHudClient implements ClientModInitializer {
 					return 1;
 				}))
 				.then(ClientCommands.literal("calibrate").executes(c -> {
-					calibrate();
-					c.getSource().sendFeedback(Component.translatable("blocktuberhud.msg.calibrated"));
+					c.getSource().sendFeedback(calibrate());
 					return 1;
 				}))));
 	}
 
-	/** The next rig's head pose becomes straight ahead. */
-	public static void calibrate() {
+	/** The next rig's head pose becomes straight ahead. Returns what to tell the player. */
+	public static Component calibrate() {
+		if (config().source() == HudConfig.Source.OFF) return Component.translatable("blocktuberhud.msg.calibrate_off");
 		calibrateNext = true;
+		return Component.translatable("blocktuberhud.msg.calibrated");
+	}
+
+	private static float[] neutralAtOpen = new float[3];
+	private static boolean pendingAtOpen;
+
+	/** Called when the settings screen opens, so Cancel can undo a calibration made there. */
+	static void rememberCalibration() {
+		neutralAtOpen = neutral;
+		pendingAtOpen = calibrateNext;
+	}
+
+	/** Cancel: back to the original config and the calibration from when the settings opened. */
+	static void cancel(HudConfig original) {
+		int gen = generation;
+		apply(original);
+		if (gen != generation) return; // the source restarted, which starts its own calibration
+		neutral = neutralAtOpen;
+		calibrateNext = pendingAtOpen;
 	}
 
 	private static void receive(Rig rig, int gen) {

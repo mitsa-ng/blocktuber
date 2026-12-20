@@ -39,10 +39,12 @@ public class HudSettingsScreen extends Screen {
 	private boolean done;
 	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 	private StringWidget error;
+	private Button calibrate;
 	private String skinError, cameraError;
 
 	public HudSettingsScreen() {
 		this(BlockTuberHudClient.config(), BlockTuberHudClient.config());
+		BlockTuberHudClient.rememberCalibration();
 	}
 
 	/** Back from the layout editor: Cancel still restores original. */
@@ -85,9 +87,13 @@ public class HudSettingsScreen extends Screen {
 		sources.addChild(CycleButton.<HudConfig.Source>builder(v -> Component.translatable("blocktuberhud.settings.source." + v.id()), draft.source())
 			.withValues(HudConfig.Source.values())
 			.withTooltip(v -> Tooltip.create(Component.translatable("blocktuberhud.settings.source." + v.id() + ".tooltip")))
-			.create(0, 0, HALF, 20, Component.translatable("blocktuberhud.settings.source"), (b, v) -> change(draft.withSource(v))));
-		sources.addChild(Button.builder(Component.translatable("blocktuberhud.settings.calibrate"), b -> BlockTuberHudClient.calibrate())
+			.create(0, 0, HALF, 20, Component.translatable("blocktuberhud.settings.source"), (b, v) -> {
+				change(draft.withSource(v));
+				calibrate.active = v != HudConfig.Source.OFF;
+			}));
+		calibrate = sources.addChild(Button.builder(Component.translatable("blocktuberhud.settings.calibrate"), b -> BlockTuberHudClient.calibrate())
 			.tooltip(Tooltip.create(Component.translatable("blocktuberhud.settings.calibrate.tooltip"))).width(HALF).build());
+		calibrate.active = draft.source() != HudConfig.Source.OFF; // the in-game pose has nothing to calibrate
 		// which tracked parts move the figure; switched off they stay at rest
 		LinearLayout parts = body.addChild(LinearLayout.horizontal().spacing(4));
 		parts.addChild(part("head", draft.head(), v -> change(draft.withParts(v, draft.eyes(), draft.mouth(), draft.arms()))));
@@ -156,7 +162,7 @@ public class HudSettingsScreen extends Screen {
 
 	@Override
 	public void removed() {
-		if (!done) BlockTuberHudClient.apply(original);
+		if (!done) BlockTuberHudClient.cancel(original);
 	}
 
 	@Override

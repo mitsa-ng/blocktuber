@@ -119,7 +119,7 @@ public class HudLayoutScreen extends Screen {
 
 	@Override
 	public void removed() {
-		if (!returning) BlockTuberHudClient.apply(original); // left some other way, like the settings screen does
+		if (!returning) BlockTuberHudClient.cancel(original); // left some other way, like the settings screen does
 	}
 
 	@Override

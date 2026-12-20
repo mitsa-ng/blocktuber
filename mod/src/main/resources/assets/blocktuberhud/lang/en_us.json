@@ -37,5 +37,6 @@
 	"blocktuberhud.settings.part.eyes": "Eyes",
 	"blocktuberhud.settings.part.mouth": "Mouth",
 	"blocktuberhud.settings.part.arms": "Arms",
+	"blocktuberhud.msg.calibrate_off": "BlockTuber HUD: Source is Off, nothing to calibrate",
 	"blocktuberhud.msg.calibrated": "BlockTuber HUD: calibrated on the next tracked frame"
 }
